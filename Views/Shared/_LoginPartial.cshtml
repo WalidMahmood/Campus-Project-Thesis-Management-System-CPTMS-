@@ -8,6 +8,9 @@
 {
     var currentUser = await UserManager.GetUserAsync(User);
     var role = currentUser?.UserRole ?? "User";
+    <li class="nav-item d-flex align-items-center">
+        @await Component.InvokeAsync("NotificationBell")
+    </li>
     <li class="nav-item">
         <span class="navbar-text text-light d-inline-flex align-items-center text-nowrap">
             <i class="bi bi-person-circle me-1"></i>
