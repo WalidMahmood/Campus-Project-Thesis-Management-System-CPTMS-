@@ -20,6 +20,9 @@ namespace CPTMS.Data
         public DbSet<EligibilityRule> EligibilityRules { get; set; } = null!;
         public DbSet<Topic> Topics { get; set; } = null!;
         public DbSet<FacultyProfile> FacultyProfiles { get; set; } = null!;
+        public DbSet<SupervisorPreference> SupervisorPreferences { get; set; } = null!;
+        public DbSet<SupervisorAssignment> SupervisorAssignments { get; set; } = null!;
+        public DbSet<Notification> Notifications { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -70,6 +73,47 @@ namespace CPTMS.Data
                 .WithMany()
                 .HasForeignKey(fp => fp.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // One project per team
+            builder.Entity<Project>()
+                .HasIndex(p => p.TeamId)
+                .IsUnique();
+
+            // Configure Milestone - prerequisite Milestone relation
+            builder.Entity<Milestone>()
+                .HasOne(m => m.DependsOn)
+                .WithMany()
+                .HasForeignKey(m => m.DependsOnMilestoneId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Configure SupervisorPreference relations (a team lists each supervisor once)
+            builder.Entity<SupervisorPreference>()
+                .HasIndex(sp => new { sp.TeamId, sp.SupervisorId })
+                .IsUnique();
+
+            builder.Entity<SupervisorPreference>()
+                .HasOne(sp => sp.Supervisor)
+                .WithMany()
+                .HasForeignKey(sp => sp.SupervisorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Configure SupervisorAssignment relations
+            builder.Entity<SupervisorAssignment>()
+                .HasOne(sa => sa.Supervisor)
+                .WithMany()
+                .HasForeignKey(sa => sa.SupervisorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<SupervisorAssignment>()
+                .HasOne(sa => sa.AssignedBy)
+                .WithMany()
+                .HasForeignKey(sa => sa.AssignedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // A reminder with the same key is stored once per user
+            builder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.DedupeKey })
+                .IsUnique();
         }
 
         public static async Task SeedRolesAndAdminAsync(IServiceProvider serviceProvider)
@@ -156,9 +200,9 @@ namespace CPTMS.Data
             {
                 UserName = "student3@cptms.edu",
                 Email = "student3@cptms.edu",
-                FullName = "Md Iftekhar Islam Abir",
+                FullName = "Demo Student Three",
                 Department = "Computer Science and Engineering",
-                StudentIdNumber = "21301109",
+                StudentIdNumber = "20000003",
                 CGPA = 3.55,
                 Semester = 11,
                 CompletedCredits = 118,
@@ -357,10 +401,97 @@ namespace CPTMS.Data
 
                 await SeedFacultyProfileAsync("supervisor@cptms.edu", 4, 5, 1,
                     "Minimum CGPA 3.2; completed CSE370 and CSE470.");
-                await SeedFacultyProfileAsync("supervisor2@cptms.edu", 3, 4, 0,
+                await SeedFacultyProfileAsync("supervisor2@cptms.edu", 3, 4, 1,
                     "Minimum CGPA 3.0; strong Python and data-analysis background.");
 
                 await seedContext.SaveChangesAsync();
+            }
+
+            // Seed teams at three workflow stages so each Sprint 2 feature can be tested on its own.
+            // The current loads seeded above match the two assignments created here.
+            if (!await seedContext.ProjectTeams.AnyAsync())
+            {
+                var coordinator = await userManager.FindByEmailAsync("coordinator@cptms.edu");
+                var firstSupervisor = await userManager.FindByEmailAsync("supervisor@cptms.edu");
+                var secondSupervisor = await userManager.FindByEmailAsync("supervisor2@cptms.edu");
+
+                async Task<ProjectTeam?> SeedTeamAsync(string teamName, params (string Email, string FullName, string StudentId)[] students)
+                {
+                    var team = new ProjectTeam { Name = teamName, IsApproved = true, IsLocked = true };
+                    foreach (var (email, fullName, studentId) in students)
+                    {
+                        await SeedUserAsync(new ApplicationUser
+                        {
+                            UserName = email,
+                            Email = email,
+                            FullName = fullName,
+                            StudentIdNumber = studentId,
+                            CGPA = 3.40,
+                            Semester = 10,
+                            CompletedCredits = 105,
+                            UserRole = "Student",
+                            EmailConfirmed = true
+                        }, "Student@123456", "Student");
+
+                        var user = await userManager.FindByEmailAsync(email);
+                        if (user == null) return null;
+
+                        bool isLeader = team.Members.Count == 0;
+                        if (isLeader) team.CreatedByStudentId = user.Id;
+                        team.Members.Add(new TeamMembership
+                        {
+                            StudentId = user.Id,
+                            MembershipRole = isLeader ? "Leader" : "Member",
+                            Status = "Accepted",
+                            InitiatedBy = "Leader",
+                            RespondedAt = DateTime.UtcNow
+                        });
+                    }
+
+                    seedContext.ProjectTeams.Add(team);
+                    await seedContext.SaveChangesAsync();
+                    return team;
+                }
+
+                async Task SeedProjectAsync(ProjectTeam? team, string title, string status, ApplicationUser? supervisor)
+                {
+                    if (team == null || supervisor == null || coordinator == null) return;
+
+                    var project = new Project
+                    {
+                        TeamId = team.TeamId,
+                        Title = title,
+                        Type = team.ProjectType,
+                        Status = status,
+                        SupervisorId = supervisor.Id
+                    };
+                    seedContext.Projects.Add(project);
+                    seedContext.SupervisorAssignments.Add(new SupervisorAssignment
+                    {
+                        Project = project,
+                        SupervisorId = supervisor.Id,
+                        AssignedById = coordinator.Id,
+                        DecisionNote = "Seeded demo assignment."
+                    });
+                    await seedContext.SaveChangesAsync();
+                }
+
+                // Approved team that still needs a supervisor (F4)
+                await SeedTeamAsync("Demo Team Unassigned",
+                    ("demo1@cptms.edu", "Demo Leader One", "20000011"),
+                    ("demo2@cptms.edu", "Demo Member Two", "20000012"));
+
+                // Supervisor assigned, proposal not written yet (F7 to F10)
+                var draftTeam = await SeedTeamAsync("Demo Team Draft",
+                    ("demo3@cptms.edu", "Demo Leader Three", "20000013"),
+                    ("demo4@cptms.edu", "Demo Member Four", "20000014"));
+                await SeedProjectAsync(draftTeam, "Smart Campus Navigation", ProjectStatuses.Draft, firstSupervisor);
+
+                // Proposal approved, ready for a milestone plan (F12, F14)
+                var approvedTeam = await SeedTeamAsync("Demo Team Approved",
+                    ("demo5@cptms.edu", "Demo Leader Five", "20000015"),
+                    ("demo6@cptms.edu", "Demo Member Six", "20000016"));
+                await SeedProjectAsync(approvedTeam, "Clinic Queue Management System", ProjectStatuses.Approved, secondSupervisor);
             }
         }
     }
