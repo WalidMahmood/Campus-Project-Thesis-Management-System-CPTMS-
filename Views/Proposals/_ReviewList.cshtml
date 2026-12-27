@@ -1,0 +1,16 @@
+@model IEnumerable<ProposalReview>
+
+@foreach (var review in Model.OrderBy(r => r.ReviewedAt))
+{
+    <div class="review-entry">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="fw-semibold">@review.Reviewer?.FullName</span>
+            <span class="small text-muted">@review.Stage review &bull; @review.ReviewedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</span>
+            <partial name="~/Views/Proposals/_StatusBadge.cshtml" model="review.Decision" />
+        </div>
+        @if (review.Feedback != null)
+        {
+            <p class="review-text mb-0">@review.Feedback</p>
+        }
+    </div>
+}

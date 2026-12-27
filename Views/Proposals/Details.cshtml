@@ -15,9 +15,23 @@
 
 <div class="row g-4">
     <div class="col-lg-8">
+        @if (proposal.Reviews.Any())
+        {
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4 p-md-5">
+                    <h5 class="fw-bold mb-3">Reviews</h5>
+                    <partial name="_ReviewList" model="proposal.Reviews" />
+                </div>
+            </div>
+        }
         <partial name="_ProposalBody" model="proposal" />
     </div>
     <div class="col-lg-4">
+        @if (Model.CanReview)
+        {
+            <a asp-controller="ProposalReviews" asp-action="Review" asp-route-id="@proposal.ProposalId" class="btn btn-primary rounded-pill w-100 mb-4">Review this proposal</a>
+        }
+
         @if (isDraft && Model.IsLeader)
         {
             <div class="card border-0 shadow-sm rounded-4 mb-4">

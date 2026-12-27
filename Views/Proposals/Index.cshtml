@@ -23,6 +23,10 @@
     {
         <a asp-action="Create" class="btn btn-primary rounded-pill px-4">Write a proposal</a>
     }
+    else if (!Model.IsStudent)
+    {
+        <a asp-controller="ProposalReviews" asp-action="Index" class="btn btn-primary rounded-pill px-4">Waiting for your review</a>
+    }
 </div>
 
 @if (Model.IsStudent && Model.Team == null)
