@@ -50,6 +50,13 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // 3. Register Domain Services & MVC Controllers with Views
 builder.Services.AddScoped<IEligibilityService, EligibilityService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+
+// Proposal services (F7-F10)
+
+// Supervision, milestone and notification services (F4, F12, F14, F16)
+builder.Services.AddScoped<INotificationService, LoggingNotificationService>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

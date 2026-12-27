@@ -77,8 +77,28 @@ namespace CPTMS.Models.Entities
 
         public string? Description { get; set; }
 
+        [StringLength(300)]
+        public string? ExpectedDeliverable { get; set; }
+
         public DateTime DueDate { get; set; }
 
-        public string Status { get; set; } = "Pending"; // Pending, InProgress, Submitted, Completed, Overdue
+        public string Status { get; set; } = MilestoneStatuses.Pending;
+
+        // This milestone cannot start until the one it depends on is completed.
+        public int? DependsOnMilestoneId { get; set; }
+        [ForeignKey("DependsOnMilestoneId")]
+        public virtual Milestone? DependsOn { get; set; }
+
+        // Set while the team is stuck on something outside the plan.
+        [StringLength(500)]
+        public string? BlockerReason { get; set; }
+
+        public DateTime? BlockerReportedAt { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? SubmittedAt { get; set; }
+
+        public DateTime? CompletedAt { get; set; }
     }
 }
