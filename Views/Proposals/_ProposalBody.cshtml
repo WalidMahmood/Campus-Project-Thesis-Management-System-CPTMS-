@@ -1,0 +1,24 @@
+@model Proposal
+@{
+    var sections = new (string Heading, string Text)[]
+    {
+        ("Abstract", Model.Abstract),
+        ("Problem statement", Model.ProblemStatement),
+        ("Objectives", Model.Objectives),
+        ("Methodology", Model.Methodology),
+        ("Expected outcomes", Model.ExpectedOutcomes),
+        ("Technology plan", Model.TechnologyStack)
+    };
+}
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4 p-md-5">
+        @foreach (var item in sections)
+        {
+            <section class="proposal-section">
+                <h5 class="fw-bold">@item.Heading</h5>
+                <p class="mb-0">@item.Text</p>
+            </section>
+        }
+    </div>
+</div>

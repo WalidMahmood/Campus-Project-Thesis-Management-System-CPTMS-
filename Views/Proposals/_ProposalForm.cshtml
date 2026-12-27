@@ -1,0 +1,45 @@
+@model ProposalFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
+
+<div class="mb-4">
+    <label asp-for="Title" class="form-label fw-semibold"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger small"></span>
+</div>
+<div class="mb-4">
+    <label asp-for="Abstract" class="form-label fw-semibold"></label>
+    <div class="form-text mt-0 mb-2">A short summary of the whole project.</div>
+    <textarea asp-for="Abstract" class="form-control" rows="5"></textarea>
+    <span asp-validation-for="Abstract" class="text-danger small"></span>
+</div>
+<div class="mb-4">
+    <label asp-for="ProblemStatement" class="form-label fw-semibold"></label>
+    <div class="form-text mt-0 mb-2">What is wrong today, and who does it affect?</div>
+    <textarea asp-for="ProblemStatement" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="ProblemStatement" class="text-danger small"></span>
+</div>
+<div class="mb-4">
+    <label asp-for="Objectives" class="form-label fw-semibold"></label>
+    <div class="form-text mt-0 mb-2">What will the project achieve? One per line works well.</div>
+    <textarea asp-for="Objectives" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Objectives" class="text-danger small"></span>
+</div>
+<div class="mb-4">
+    <label asp-for="Methodology" class="form-label fw-semibold"></label>
+    <div class="form-text mt-0 mb-2">How will you do the work, step by step?</div>
+    <textarea asp-for="Methodology" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Methodology" class="text-danger small"></span>
+</div>
+<div class="mb-4">
+    <label asp-for="ExpectedOutcomes" class="form-label fw-semibold"></label>
+    <div class="form-text mt-0 mb-2">What will exist when you are finished?</div>
+    <textarea asp-for="ExpectedOutcomes" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="ExpectedOutcomes" class="text-danger small"></span>
+</div>
+<div class="mb-4">
+    <label asp-for="TechnologyStack" class="form-label fw-semibold"></label>
+    <div class="form-text mt-0 mb-2">Languages, frameworks, database and tools.</div>
+    <textarea asp-for="TechnologyStack" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="TechnologyStack" class="text-danger small"></span>
+</div>

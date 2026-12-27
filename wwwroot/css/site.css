@@ -55,3 +55,14 @@ body {
 .demo-login-box {
     border-left: 3px solid var(--accent-color) !important;
 }
+
+/* Proposal text keeps the line breaks the student typed */
+.proposal-section p {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    max-width: 70ch;
+}
+
+.proposal-section + .proposal-section {
+    margin-top: 1.75rem;
+}
