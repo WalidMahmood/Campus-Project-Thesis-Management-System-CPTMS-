@@ -22,7 +22,6 @@
 | :--- | :--- | :--- |
 | **Walid Mahmood** | 22201456 | [@WalidMahmood](https://github.com/WalidMahmood) |
 | **Sabab Al Saba** | 24101529 | [@Sabab90](https://github.com/Sabab90) |
-| **Md Iftekhar Islam Abir** | 21301109 | — |
 
 ---
 
@@ -126,7 +125,7 @@ The login interface includes role-based accounts for testing:
 | **Faculty Supervisor (2)** | `supervisor2@cptms.edu` | `Supervisor@123456` | Second seeded faculty supervisor |
 | **Student (Eligible 1)** | `student@cptms.edu` | `Student@123456` | Walid Mahmood (Sem 10, CGPA 3.85, 110 credits) |
 | **Student (Eligible 2)** | `student2@cptms.edu` | `Student@123456` | Sabab Al Saba (Sem 9, CGPA 3.70, 98 credits) |
-| **Student (Eligible 3)** | `student3@cptms.edu` | `Student@123456` | Md Iftekhar Islam Abir (Sem 11, CGPA 3.55, 118 credits) |
+| **Student (Eligible 3)** | `student3@cptms.edu` | `Student@123456` | Demo Student Three (Sem 11, CGPA 3.55, 118 credits) |
 | **Student (Ineligible Test)** | `ineligible@cptms.edu` | `Student@123456` | Test account (Sem 5, CGPA 2.20, 54 credits) for verifying F5 rejection rules |
 
 ---
