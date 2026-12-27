@@ -1,0 +1,91 @@
+@model MilestoneIndexViewModel
+@{
+    ViewData["Title"] = "Milestones";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold text-primary mb-1">
+            <i class="bi bi-flag me-2"></i>Milestones
+        </h2>
+        <p class="text-muted mb-0">Open a project plan to see its milestones, due dates and dependencies.</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.StudentMessage))
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body text-center py-5">
+            <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3">
+                <i class="bi bi-flag fs-4"></i>
+            </div>
+            <h5 class="fw-bold mb-2">No project plan to show yet</h5>
+            <p class="text-muted mb-3 mx-auto" style="max-width: 560px;">@Model.StudentMessage</p>
+            <a asp-controller="Teams" asp-action="Index" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-people me-1"></i> Go to Teams
+            </a>
+        </div>
+    </div>
+}
+else if (!Model.Projects.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body text-center py-5">
+            <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3">
+                <i class="bi bi-flag fs-4"></i>
+            </div>
+            <h5 class="fw-bold mb-2">No projects to show</h5>
+            <p class="text-muted mb-0">Project plans will appear here once a team has a project and a supervisor.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white py-3 px-4 border-bottom">
+            <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-folder2-open me-2"></i>Project Plans</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Project</th>
+                        <th>Team</th>
+                        <th>Type</th>
+                        <th>Project status</th>
+                        <th>Supervisor</th>
+                        <th>Milestones</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var project in Model.Projects)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-semibold text-dark">@project.ProjectTitle</div>
+                            </td>
+                            <td class="small">@project.TeamName</td>
+                            <td>
+                                <span class="badge @(project.ProjectType == "Thesis" ? "bg-info-subtle text-info-emphasis" : "bg-primary-subtle text-primary-emphasis")">@project.ProjectType</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">@project.ProjectStatus</span>
+                            </td>
+                            <td class="small">@(project.SupervisorName ?? "Not assigned")</td>
+                            <td>
+                                <div class="small fw-semibold">@project.ProgressLabel</div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-action="Plan" asp-route-id="@project.ProjectId"
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    View plan
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
