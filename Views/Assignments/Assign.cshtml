@@ -1,0 +1,346 @@
+@model AssignSupervisorViewModel
+@{
+    ViewData["Title"] = $"Assign Supervisor — {Model.TeamName}";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="small text-decoration-none text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Back to supervisor assignments
+    </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-1">
+        <div>
+            <h2 class="fw-bold text-primary mb-1">
+                <i class="bi bi-person-check me-2"></i>Assign Supervisor
+            </h2>
+            <p class="text-muted mb-0">Team: <strong>@Model.TeamName</strong> &bull; @Model.Department</p>
+        </div>
+        <span class="badge @(Model.ProjectType == "Thesis" ? "bg-info-subtle text-info-emphasis" : "bg-primary-subtle text-primary-emphasis") fs-6">@Model.ProjectType</span>
+    </div>
+</div>
+
+@if (Model.Eligibility.IsEligible)
+{
+    <div class="alert alert-success rounded-4 shadow-sm mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <div>
+                <strong>Team is eligible.</strong> Checked against <strong>@Model.Eligibility.RuleName</strong>.
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning rounded-4 shadow-sm mb-4">
+        <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <div>
+                <strong>This team is not eligible yet.</strong> Supervisor assignment will be rejected until these issues are fixed:
+                <ul class="mb-0 mt-2 small">
+                    @foreach (var reason in Model.Eligibility.FailureReasons)
+                    {
+                        <li>@reason</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-people-fill me-2"></i>Team Details</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <div class="small text-muted">Team</div>
+                    <div class="fw-semibold">@Model.TeamName</div>
+                    <div class="small text-muted">@Model.Department &bull; @Model.ProjectType</div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <div class="mb-3">
+                        <div class="small text-muted">Description</div>
+                        <div class="small">@Model.Description</div>
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <div class="small text-muted">Leader</div>
+                    <div class="small fw-semibold">@Model.LeaderName</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-muted">Accepted members (@Model.AcceptedMemberNames.Count)</div>
+                    @if (Model.AcceptedMemberNames.Any())
+                    {
+                        <ul class="list-unstyled small mb-0">
+                            @foreach (var memberName in Model.AcceptedMemberNames)
+                            {
+                                <li>@memberName</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <span class="small text-muted">No accepted members</span>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-muted">Project</div>
+                    @if (!string.IsNullOrWhiteSpace(Model.ProjectTitle))
+                    {
+                        <div class="small fw-semibold">@Model.ProjectTitle</div>
+                        @if (!string.IsNullOrWhiteSpace(Model.ProjectStatus))
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis mt-1">@Model.ProjectStatus</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="small text-muted">No project yet. A Draft project will be created when you assign.</span>
+                    }
+                </div>
+
+                <div>
+                    <div class="small text-muted">Current supervisor</div>
+                    @if (Model.HasCurrentSupervisor)
+                    {
+                        <div class="small fw-semibold">@Model.CurrentSupervisorName</div>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning-subtle text-warning-emphasis">Needs supervisor</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-clipboard2-check me-2"></i>Eligibility Report</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Criterion</th>
+                            <th>Required</th>
+                            <th>Actual</th>
+                            <th class="pe-4">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Eligibility.Criteria.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No eligibility criteria were returned.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.Eligibility.Criteria)
+                            {
+                                <tr>
+                                    <td class="ps-4 small fw-semibold">@item.Criterion</td>
+                                    <td class="small text-muted">@item.RequiredValue</td>
+                                    <td class="small">@item.ActualValue</td>
+                                    <td class="pe-4">
+                                        @if (item.Passed)
+                                        {
+                                            <span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-check-lg"></i> Pass</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger-emphasis"><i class="bi bi-x-lg"></i> Fail</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white py-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-list-ol me-2"></i>Team's Choices</h6>
+        @if (Model.SavedChoices.Any())
+        {
+            <span class="small text-muted">
+                @(Model.SavedChoices.Count == 1
+                    ? "1 choice saved by the team"
+                    : $"{Model.SavedChoices.Count} choices saved by the team")
+            </span>
+        }
+    </div>
+    <div class="card-body p-4">
+        @if (!Model.SavedChoices.Any())
+        {
+            <p class="text-muted mb-0">This team has not saved any supervisor choices yet. You can still assign any eligible supervisor below.</p>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var choice in Model.SavedChoices)
+                {
+                    <div class="col-lg-4">
+                        <div class="border rounded-3 p-3 h-100">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary-subtle text-primary-emphasis">@choice.RankLabel</span>
+                                @if (choice.IsFull)
+                                {
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">Currently full</span>
+                                }
+                            </div>
+                            <div class="fw-semibold">@choice.SupervisorName</div>
+                            <div class="small text-muted mb-1">@choice.Department</div>
+                            <div class="small mb-1"><span class="text-muted">Load:</span> @choice.CurrentLoad of @choice.UsableMaximum slots</div>
+                            @if (!string.IsNullOrWhiteSpace(choice.ResearchInterests))
+                            {
+                                <div class="small mb-1"><span class="text-muted">Interests:</span> @choice.ResearchInterests</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(choice.EligibilityConditions))
+                            {
+                                <div class="small mb-1"><span class="text-muted">Conditions:</span> @choice.EligibilityConditions</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(choice.Reason))
+                            {
+                                <div class="small"><span class="text-muted">Reason:</span> @choice.Reason</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white py-3 px-4 border-bottom">
+        <h6 class="fw-bold mb-0 text-primary">
+            <i class="bi bi-person-check me-2"></i>@(Model.HasCurrentSupervisor ? "Change Supervisor" : "Assign a Supervisor")
+        </h6>
+    </div>
+    <div class="card-body p-4">
+        @if (Model.HasCurrentSupervisor)
+        {
+            <div class="alert alert-info rounded-3 small">
+                <i class="bi bi-info-circle me-1"></i>
+                Current supervisor: <strong>@Model.CurrentSupervisorName</strong>.
+                Changing the supervisor requires a decision note of at least 10 characters.
+            </div>
+        }
+
+        @if (!Model.SupervisorOptions.Any())
+        {
+            <div class="text-center py-4">
+                <p class="text-muted mb-0">No supervisors with a faculty profile in @Model.Department are available.</p>
+            </div>
+        }
+        else
+        {
+            <form asp-action="Assign" asp-route-id="" method="post" novalidate>
+                <input type="hidden" asp-for="TeamId" />
+                @if (ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary">Supervisor options</label>
+                    <div class="small text-muted mb-2">
+                        Team choices are listed first, then other supervisors by most free slots. Full supervisors are shown but cannot be selected.
+                    </div>
+                    <span asp-validation-for="SupervisorId" class="text-danger small d-block"></span>
+
+                    @foreach (var option in Model.SupervisorOptions)
+                    {
+                        <div class="form-check border rounded-3 p-3 mb-3 @(option.IsFull ? "bg-light" : "")">
+                            <input class="form-check-input" type="radio" name="SupervisorId" id="supervisor-@option.UserId"
+                                   value="@option.UserId"
+                                   checked="@(Model.SupervisorId == option.UserId ? "checked" : null)"
+                                   disabled="@(option.IsFull ? "disabled" : null)" />
+                            <label class="form-check-label w-100" for="supervisor-@option.UserId">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="fw-semibold">@option.FullName</span>
+                                    @if (!string.IsNullOrWhiteSpace(option.Designation))
+                                    {
+                                        <span class="small text-muted">@option.Designation</span>
+                                    }
+                                    @if (option.IsInTeamChoices)
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary-emphasis">@option.PreferenceLabel</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary-emphasis">Not in team's choices</span>
+                                    }
+                                    @if (option.IsFull)
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning-emphasis">Currently full</span>
+                                    }
+                                </div>
+                                <div class="small mb-1">
+                                    <span class="text-muted">Load:</span> @option.CurrentLoad of @option.UsableMaximum slots
+                                    @if (option.IsFull)
+                                    {
+                                        <span>(cannot be selected)</span>
+                                    }
+                                </div>
+                                <div class="small mb-1">
+                                    <span class="text-muted">Interests:</span>
+                                    @(string.IsNullOrWhiteSpace(option.ResearchInterests) ? "Not specified" : option.ResearchInterests)
+                                </div>
+                                <div class="small mb-0">
+                                    <span class="text-muted">Conditions:</span>
+                                    @(string.IsNullOrWhiteSpace(option.EligibilityConditions) ? "None" : option.EligibilityConditions)
+                                </div>
+                            </label>
+                        </div>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DecisionNote" class="form-label fw-semibold text-secondary"></label>
+                    <textarea asp-for="DecisionNote" class="form-control" rows="3" maxlength="500"
+                              placeholder="@(Model.HasCurrentSupervisor ? "Explain why the supervisor is being changed" : "Optional note about this assignment")"></textarea>
+                    <div class="form-text">
+                        @(Model.HasCurrentSupervisor
+                            ? "Required when changing a supervisor (10 to 500 characters)."
+                            : "Optional for a first assignment (up to 500 characters).")
+                    </div>
+                    <span asp-validation-for="DecisionNote" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="ConditionsChecked" class="form-check-input" />
+                    <label asp-for="ConditionsChecked" class="form-check-label fw-semibold text-secondary"></label>
+                    <div class="form-text">
+                        Tick this if the chosen supervisor lists eligibility conditions. The system cannot check free-text conditions itself.
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-check2-circle me-1"></i> @(Model.HasCurrentSupervisor ? "Change supervisor" : "Assign supervisor")
+                    </button>
+                </div>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

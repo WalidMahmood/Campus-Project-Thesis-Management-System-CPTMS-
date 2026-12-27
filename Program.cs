@@ -55,6 +55,7 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 // Proposal services (F7-F10)
 
 // Supervision, milestone and notification services (F4, F12, F14, F16)
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 builder.Services.AddScoped<INotificationService, LoggingNotificationService>();
 
 builder.Services.AddControllersWithViews();
