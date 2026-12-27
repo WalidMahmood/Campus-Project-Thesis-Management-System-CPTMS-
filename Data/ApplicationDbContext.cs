@@ -16,6 +16,7 @@ namespace CPTMS.Data
         public DbSet<TeamMembership> TeamMemberships { get; set; } = null!;
         public DbSet<Project> Projects { get; set; } = null!;
         public DbSet<Proposal> Proposals { get; set; } = null!;
+        public DbSet<ProposalReview> ProposalReviews { get; set; } = null!;
         public DbSet<Milestone> Milestones { get; set; } = null!;
         public DbSet<EligibilityRule> EligibilityRules { get; set; } = null!;
         public DbSet<Topic> Topics { get; set; } = null!;
@@ -48,6 +49,24 @@ namespace CPTMS.Data
                 .WithMany(p => p.Proposals)
                 .HasForeignKey(pr => pr.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // A project cannot have two proposals with the same version number
+            builder.Entity<Proposal>()
+                .HasIndex(pr => new { pr.ProjectId, pr.VersionNo })
+                .IsUnique();
+
+            builder.Entity<Proposal>()
+                .HasOne(pr => pr.SubmittedBy)
+                .WithMany()
+                .HasForeignKey(pr => pr.SubmittedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Configure Proposal - Reviews relation
+            builder.Entity<ProposalReview>()
+                .HasOne(r => r.Reviewer)
+                .WithMany()
+                .HasForeignKey(r => r.ReviewerId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Configure Project - Milestones relation
             builder.Entity<Milestone>()

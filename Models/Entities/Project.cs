@@ -44,6 +44,14 @@ namespace CPTMS.Models.Entities
         public int VersionNo { get; set; } = 1;
 
         [Required]
+        [StringLength(200)]
+        public string Title { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(2000)]
+        public string Abstract { get; set; } = string.Empty;
+
+        [Required]
         public string ProblemStatement { get; set; } = string.Empty;
 
         [Required]
@@ -55,11 +63,27 @@ namespace CPTMS.Models.Entities
 
         public string TechnologyStack { get; set; } = string.Empty;
 
-        public string DecisionStatus { get; set; } = "Submitted"; // Submitted, RevisionsRequested, Approved, Rejected
+        // Names and IDs of the members on the day it was submitted.
+        [StringLength(1000)]
+        public string? TeamDetails { get; set; }
 
-        public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
+        // What the team changed after a revision request.
+        [StringLength(2000)]
+        public string? ResponseToFeedback { get; set; }
 
-        public string? Feedback { get; set; }
+        [Required]
+        [StringLength(30)]
+        public string DecisionStatus { get; set; } = ProposalStatuses.Draft;
+
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? SubmittedAt { get; set; }
+
+        public string? SubmittedById { get; set; }
+        [ForeignKey("SubmittedById")]
+        public virtual ApplicationUser? SubmittedBy { get; set; }
+
+        public virtual ICollection<ProposalReview> Reviews { get; set; } = new List<ProposalReview>();
     }
 
     public class Milestone
