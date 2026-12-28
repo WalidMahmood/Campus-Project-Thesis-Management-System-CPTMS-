@@ -66,3 +66,15 @@ body {
 .proposal-section + .proposal-section {
     margin-top: 1.75rem;
 }
+
+.review-entry + .review-entry {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #e4e8ee;
+}
+
+.review-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    max-width: 70ch;
+}

@@ -62,5 +62,6 @@ namespace CPTMS.Models.ViewModels
     {
         public Proposal Proposal { get; set; } = null!;
         public bool IsLeader { get; set; }
+        public bool CanReview { get; set; }
     }
 }

@@ -15,15 +15,18 @@ namespace CPTMS.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IProposalService _proposalService;
+        private readonly IProposalReviewService _reviewService;
 
         public ProposalsController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            IProposalService proposalService)
+            IProposalService proposalService,
+            IProposalReviewService reviewService)
         {
             _context = context;
             _userManager = userManager;
             _proposalService = proposalService;
+            _reviewService = reviewService;
         }
 
         // GET: /Proposals
@@ -97,7 +100,8 @@ namespace CPTMS.Controllers
             var model = new ProposalDetailsViewModel
             {
                 Proposal = proposal,
-                IsLeader = _proposalService.IsLeader(proposal.Project!, userId)
+                IsLeader = _proposalService.IsLeader(proposal.Project!, userId),
+                CanReview = _reviewService.GetStageForUser(proposal, userId, IsCoordinator()) != null
             };
             return View(model);
         }

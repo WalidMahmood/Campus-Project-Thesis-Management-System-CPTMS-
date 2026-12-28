@@ -1,0 +1,84 @@
+@model ReviewQueueViewModel
+@{
+    ViewData["Title"] = "Proposal reviews";
+}
+
+<div class="mb-4">
+    <a asp-controller="Proposals" asp-action="Index" class="small text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>All proposals</a>
+    <h2 class="fw-bold mb-1 mt-1">Waiting for your review</h2>
+    <p class="text-muted mb-0">The longest wait is at the top.</p>
+</div>
+
+@if (!Model.Waiting.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4 mb-5">
+        <div class="card-body text-center py-5">
+            <h5 class="fw-bold mb-2">Nothing to review</h5>
+            <p class="text-muted mb-0">New proposals appear here when it is your turn to decide.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm rounded-4 mb-5">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Title</th>
+                        <th>Team</th>
+                        <th>Type</th>
+                        <th>Version</th>
+                        <th>Waiting since</th>
+                        <th class="text-end pe-4"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var proposal in Model.Waiting)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-semibold">@proposal.Title</td>
+                            <td>@proposal.Project!.Team!.Name</td>
+                            <td>@proposal.Project.Type</td>
+                            <td>@proposal.VersionNo</td>
+                            <td class="text-nowrap">@proposal.UpdatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td class="text-end pe-4">
+                                <a asp-action="Review" asp-route-id="@proposal.ProposalId" class="btn btn-sm btn-primary rounded-pill px-3">Review</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.MyDecisions.Any())
+{
+    <h5 class="fw-bold mb-3">Your recent decisions</h5>
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Title</th>
+                        <th>Version</th>
+                        <th>Your decision</th>
+                        <th class="pe-4">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var review in Model.MyDecisions)
+                    {
+                        <tr>
+                            <td class="ps-4"><a asp-controller="Proposals" asp-action="Details" asp-route-id="@review.ProposalId">@review.Proposal!.Title</a></td>
+                            <td>@review.Proposal!.VersionNo</td>
+                            <td><partial name="~/Views/Proposals/_StatusBadge.cshtml" model="review.Decision" /></td>
+                            <td class="text-nowrap pe-4">@review.ReviewedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

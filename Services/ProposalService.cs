@@ -154,7 +154,7 @@ namespace CPTMS.Services
                 NotificationTypes.ReviewDecision,
                 "Proposal waiting for your review",
                 $"{team.Name} submitted \"{proposal.Title}\" (version {proposal.VersionNo}).",
-                $"/Proposals/Details/{proposal.ProposalId}");
+                $"/ProposalReviews/Review/{proposal.ProposalId}");
 
             return null;
         }
