@@ -11,6 +11,7 @@
     <h2 class="fw-bold mt-1 mb-2">@proposal.Title</h2>
     <partial name="_StatusBadge" model="proposal.DecisionStatus" />
     <span class="text-muted ms-2">Version @proposal.VersionNo</span>
+    <a asp-action="History" asp-route-id="@proposal.ProjectId" class="ms-2">Version history</a>
 </div>
 
 <div class="row g-4">

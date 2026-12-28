@@ -120,6 +120,74 @@ namespace CPTMS.Controllers
             return View(model);
         }
 
+        // GET: /Proposals/History/5 (project id)
+        [HttpGet]
+        public async Task<IActionResult> History(int id)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var versions = await _proposalService.GetVersionsAsync(id);
+            if (versions.Count == 0)
+            {
+                return NotFound();
+            }
+
+            // Reviewers do not see drafts, so leave out what this user may not open.
+            var visible = versions.Where(p => _proposalService.CanView(p, userId, IsCoordinator())).ToList();
+            if (visible.Count == 0)
+            {
+                return Forbid();
+            }
+
+            var model = new ProposalHistoryViewModel
+            {
+                TeamName = visible[0].Project!.Team!.Name,
+                ProjectTitle = visible[0].Title
+            };
+
+            foreach (var proposal in visible)
+            {
+                var item = new ProposalVersionViewModel { Proposal = proposal };
+                var previous = versions.FirstOrDefault(p => p.VersionNo == proposal.VersionNo - 1);
+                if (previous != null)
+                {
+                    item.Changed = ProposalSections.GetChanged(previous, proposal);
+                }
+                model.Versions.Add(item);
+            }
+
+            return View(model);
+        }
+
+        // GET: /Proposals/Compare/5 (proposal id, compared with the version before it)
+        [HttpGet]
+        public async Task<IActionResult> Compare(int id)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var newer = await _proposalService.GetProposalAsync(id);
+            if (newer == null)
+            {
+                return NotFound();
+            }
+
+            if (!_proposalService.CanView(newer, userId, IsCoordinator()))
+            {
+                return Forbid();
+            }
+
+            var older = await _proposalService.GetPreviousVersionAsync(newer);
+            if (older == null)
+            {
+                return RedirectToAction(nameof(History), new { id = newer.ProjectId });
+            }
+
+            return View(new ProposalCompareViewModel
+            {
+                Older = older,
+                Newer = newer,
+                Changed = ProposalSections.GetChanged(older, newer)
+            });
+        }
+
         // GET: /Proposals/Create
         [HttpGet]
         [Authorize(Roles = "Student")]

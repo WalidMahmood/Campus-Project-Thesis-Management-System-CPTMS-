@@ -59,6 +59,20 @@ namespace CPTMS.Services
             return isReviewer && proposal.DecisionStatus != ProposalStatuses.Draft;
         }
 
+        public async Task<List<Proposal>> GetVersionsAsync(int projectId)
+        {
+            return await _context.Proposals
+                .Include(p => p.SubmittedBy)
+                .Include(p => p.Reviews)
+                    .ThenInclude(r => r.Reviewer)
+                .Include(p => p.Project)
+                    .ThenInclude(pr => pr!.Team)
+                        .ThenInclude(t => t!.Members)
+                .Where(p => p.ProjectId == projectId)
+                .OrderByDescending(p => p.VersionNo)
+                .ToListAsync();
+        }
+
         public async Task<Proposal?> GetPreviousVersionAsync(Proposal proposal)
         {
             return await _context.Proposals

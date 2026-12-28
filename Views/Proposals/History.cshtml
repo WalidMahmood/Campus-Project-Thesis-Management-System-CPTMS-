@@ -1,0 +1,57 @@
+@model ProposalHistoryViewModel
+@{
+    ViewData["Title"] = "Proposal history";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="small text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>All proposals</a>
+    <h2 class="fw-bold mb-1 mt-1">Proposal history</h2>
+    <p class="text-muted mb-0">@Model.TeamName &bull; @Model.ProjectTitle</p>
+</div>
+
+@foreach (var version in Model.Versions)
+{
+    var proposal = version.Proposal;
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">Version @proposal.VersionNo: @proposal.Title</h5>
+                    <div class="small text-muted">
+                        @if (proposal.SubmittedAt == null)
+                        {
+                            <span>Not submitted yet</span>
+                        }
+                        else
+                        {
+                            <span>Submitted @proposal.SubmittedAt.Value.ToLocalTime().ToString("dd MMM yyyy, h:mm tt") by @proposal.SubmittedBy?.FullName</span>
+                        }
+                    </div>
+                </div>
+                <partial name="_StatusBadge" model="proposal.DecisionStatus" />
+            </div>
+
+            @if (version.Changed.Any())
+            {
+                <p class="small mb-3">Changed from version @(proposal.VersionNo - 1): <span class="fw-semibold">@string.Join(", ", version.Changed)</span></p>
+            }
+
+            @if (proposal.Reviews.Any())
+            {
+                <partial name="_ReviewList" model="proposal.Reviews" />
+            }
+            else if (proposal.SubmittedAt != null)
+            {
+                <p class="small text-muted mb-0">No decision yet.</p>
+            }
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a asp-action="Details" asp-route-id="@proposal.ProposalId" class="btn btn-sm btn-outline-primary rounded-pill px-3">Read this version</a>
+                @if (version.Changed.Any())
+                {
+                    <a asp-action="Compare" asp-route-id="@proposal.ProposalId" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Compare with version @(proposal.VersionNo - 1)</a>
+                }
+            </div>
+        </div>
+    </div>
+}

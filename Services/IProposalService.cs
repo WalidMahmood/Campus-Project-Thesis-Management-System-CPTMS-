@@ -10,6 +10,7 @@ namespace CPTMS.Services
         bool CanView(Proposal proposal, string userId, bool isCoordinator);
 
         // Every version of a project's proposal, newest first.
+        Task<List<Proposal>> GetVersionsAsync(int projectId);
 
         // The version before this one, or null for the first version.
         Task<Proposal?> GetPreviousVersionAsync(Proposal proposal);
