@@ -1,103 +1,90 @@
 @model CPTMS.Models.ViewModels.RegisterViewModel
 @{
-    ViewData["Title"] = "Register Account";
+    ViewData["Title"] = "Create account";
 }
 
-<div class="row justify-content-center align-items-center py-4">
-    <div class="col-12 col-md-9 col-lg-6">
-        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="card-header bg-gradient-primary text-white p-4 text-center">
-                <h4 class="mb-1 fw-bold">Create CPTMS Account</h4>
-                <p class="small mb-0 text-white-50">Register with your institutional university credentials</p>
-            </div>
-            <div class="card-body p-4 p-md-5">
+<div class="row justify-content-center py-4">
+    <div class="col-md-9 col-lg-7 col-xl-5">
+        <h2 class="fw-bold mb-1">Create account</h2>
+        <p class="text-muted mb-4">For CSE students and faculty supervisors.</p>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
                 <form asp-controller="Account" asp-action="Register" method="post" novalidate>
-                    @Html.AntiForgeryToken()
+                    @if (ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                    {
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+                    }
 
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
-
-                    <!-- Full Name -->
                     <div class="mb-3">
-                        <label asp-for="FullName" class="form-label fw-semibold text-secondary">
-                            <i class="bi bi-person me-1"></i> Full Name
-                        </label>
-                        <input asp-for="FullName" class="form-control" placeholder="e.g. John Doe" />
+                        <label asp-for="FullName" class="form-label fw-semibold">Full name</label>
+                        <input asp-for="FullName" class="form-control" autocomplete="name" />
                         <span asp-validation-for="FullName" class="text-danger small"></span>
                     </div>
 
-                    <!-- Email -->
                     <div class="mb-3">
-                        <label asp-for="Email" class="form-label fw-semibold text-secondary">
-                            <i class="bi bi-envelope me-1"></i> University Email
-                        </label>
-                        <input asp-for="Email" class="form-control" placeholder="e.g. name@g.bracu.ac.bd" />
+                        <label asp-for="Email" class="form-label fw-semibold">University email</label>
+                        <input asp-for="Email" class="form-control" placeholder="name@g.bracu.ac.bd" autocomplete="username" />
                         <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
 
                     <div class="row">
-                        <!-- Role -->
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Role" class="form-label fw-semibold text-secondary">
-                                <i class="bi bi-person-badge me-1"></i> Role
-                            </label>
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Role" class="form-label fw-semibold">I am a</label>
                             <select asp-for="Role" class="form-select">
                                 <option value="Student">Student</option>
-                                <option value="Supervisor">Faculty Supervisor</option>
+                                <option value="Supervisor">Faculty supervisor</option>
                             </select>
                             <span asp-validation-for="Role" class="text-danger small"></span>
                         </div>
-
-                        <!-- Student / Faculty ID -->
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="StudentIdNumber" class="form-label fw-semibold text-secondary">
-                                <i class="bi bi-upc-scan me-1"></i> ID / Initial
-                            </label>
-                            <input asp-for="StudentIdNumber" class="form-control" placeholder="e.g. 22201456 or SOSB" />
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="StudentIdNumber" class="form-label fw-semibold">Student ID or faculty initial</label>
+                            <input asp-for="StudentIdNumber" class="form-control" />
                             <span asp-validation-for="StudentIdNumber" class="text-danger small"></span>
                         </div>
                     </div>
 
-                    <!-- Department -->
-                    <div class="mb-3">
-                        <label asp-for="Department" class="form-label fw-semibold text-secondary">
-                            <i class="bi bi-building me-1"></i> Department
-                        </label>
-                        <input asp-for="Department" class="form-control" readonly value="Computer Science and Engineering" />
+                    <div id="studentFields">
+                        <div class="row">
+                            <div class="col-4 mb-2">
+                                <label asp-for="CGPA" class="form-label fw-semibold">CGPA</label>
+                                <input asp-for="CGPA" class="form-control" inputmode="decimal" />
+                                <span asp-validation-for="CGPA" class="text-danger small"></span>
+                            </div>
+                            <div class="col-4 mb-2">
+                                <label asp-for="CompletedCredits" class="form-label fw-semibold">Credits</label>
+                                <input asp-for="CompletedCredits" class="form-control" />
+                                <span asp-validation-for="CompletedCredits" class="text-danger small"></span>
+                            </div>
+                            <div class="col-4 mb-2">
+                                <label asp-for="Semester" class="form-label fw-semibold">Semester</label>
+                                <input asp-for="Semester" class="form-control" />
+                                <span asp-validation-for="Semester" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="form-text mt-0 mb-3">The coordinator checks these before approving your team.</div>
                     </div>
 
                     <div class="row">
-                        <!-- Password -->
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Password" class="form-label fw-semibold text-secondary">
-                                <i class="bi bi-lock me-1"></i> Password
-                            </label>
-                            <input asp-for="Password" class="form-control" type="password" placeholder="At least 6 characters" />
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Password" class="form-label fw-semibold">Password</label>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                            <div class="form-text">At least 6 characters.</div>
                             <span asp-validation-for="Password" class="text-danger small"></span>
                         </div>
-
-                        <!-- Confirm Password -->
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="ConfirmPassword" class="form-label fw-semibold text-secondary">
-                                <i class="bi bi-lock-fill me-1"></i> Confirm Password
-                            </label>
-                            <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Re-enter password" />
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold">Repeat password</label>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
                             <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                         </div>
                     </div>
 
-                    <!-- Submit -->
-                    <div class="d-grid gap-2 mt-3">
-                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-semibold shadow-sm">
-                            <i class="bi bi-person-check-fill me-2"></i> Register Account
-                        </button>
-                    </div>
+                    <button type="submit" class="btn btn-primary rounded-pill w-100">Create account</button>
                 </form>
-            </div>
-            <div class="card-footer bg-white border-top-0 py-3 text-center">
-                <span class="text-muted small">Already registered?</span>
-                <a asp-controller="Account" asp-action="Login" class="small fw-bold text-primary text-decoration-none ms-1">
-                    Sign in to your account
-                </a>
+
+                <p class="text-center small mt-3 mb-0">
+                    Already have an account? <a asp-controller="Account" asp-action="Login">Sign in</a>
+                </p>
             </div>
         </div>
     </div>
@@ -105,4 +92,13 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // CGPA, credits and semester are only for students
+        const roleSelect = document.getElementById('Role');
+        function showStudentFields() {
+            document.getElementById('studentFields').classList.toggle('d-none', roleSelect.value !== 'Student');
+        }
+        roleSelect.addEventListener('change', showStudentFields);
+        showStudentFields();
+    </script>
 }

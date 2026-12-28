@@ -3,6 +3,7 @@ using CPTMS.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CPTMS.Controllers
 {
@@ -133,6 +134,18 @@ namespace CPTMS.Controllers
                 return View(model);
             }
 
+            // Always store the role as "Student" or "Supervisor", however it was typed.
+            model.Role = allowedSelfRegisterRoles.First(r => r.Equals(model.Role, StringComparison.OrdinalIgnoreCase));
+            bool isStudent = model.Role == "Student";
+            var idNumber = string.IsNullOrWhiteSpace(model.StudentIdNumber) ? null : model.StudentIdNumber.Trim();
+
+            // Two people cannot share one ID, because team leaders invite members by ID.
+            if (idNumber != null && await _userManager.Users.AnyAsync(u => u.StudentIdNumber == idNumber))
+            {
+                ModelState.AddModelError("StudentIdNumber", "An account with this ID already exists.");
+                return View(model);
+            }
+
             var existingUser = await _userManager.FindByEmailAsync(model.Email);
             if (existingUser != null)
             {
@@ -145,9 +158,12 @@ namespace CPTMS.Controllers
                 UserName = model.Email,
                 Email = model.Email,
                 FullName = model.FullName,
-                Department = model.Department,
+                Department = "Computer Science and Engineering",
                 UserRole = model.Role,
-                StudentIdNumber = model.StudentIdNumber,
+                StudentIdNumber = idNumber,
+                CGPA = isStudent ? model.CGPA : null,
+                Semester = isStudent ? model.Semester : null,
+                CompletedCredits = isStudent ? model.CompletedCredits : null,
                 EmailConfirmed = true
             };
 
