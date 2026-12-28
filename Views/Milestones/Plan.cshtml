@@ -3,68 +3,23 @@
     ViewData["Title"] = $"{Model.ProjectTitle} — Milestones";
 }
 
-<div class="mb-4">
-    @if (Model.IsCoordinatorOrAdmin || Model.IsSupervisor)
-    {
-        <a asp-action="Index" class="small text-decoration-none text-muted">
-            <i class="bi bi-arrow-left me-1"></i>Back to milestones
-        </a>
-    }
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mt-1">
-        <div>
-            <h2 class="fw-bold text-primary mb-1">
-                <i class="bi bi-flag me-2"></i>@Model.ProjectTitle
-            </h2>
-            <p class="text-muted mb-1">
-                Team: <strong>@Model.TeamName</strong> &bull; @Model.Department &bull; @Model.ProjectType
-            </p>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="badge bg-secondary-subtle text-secondary-emphasis">Project status: @Model.ProjectStatus</span>
-                @if (!string.IsNullOrWhiteSpace(Model.SupervisorName))
-                {
-                    <span class="badge bg-primary-subtle text-primary-emphasis">Supervisor: @Model.SupervisorName</span>
-                }
-                else
-                {
-                    <span class="badge bg-warning-subtle text-warning-emphasis">No supervisor assigned</span>
-                }
-            </div>
-        </div>
-        @if (Model.CanEditPlan)
-        {
-            <a asp-action="Create" asp-route-projectId="@Model.ProjectId" class="btn btn-primary rounded-pill px-4">
-                <i class="bi bi-plus-lg me-1"></i> Add milestone
-            </a>
-        }
+<partial name="_ProjectWorkTabs" model="(int?)Model.ProjectId" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">@Model.ProjectTitle</h2>
+        <p class="text-muted mb-0">@Model.TeamName, supervisor: @(Model.SupervisorName ?? "not assigned yet")</p>
     </div>
+    @if (Model.CanEditPlan)
+    {
+        <a asp-action="Create" asp-route-projectId="@Model.ProjectId" class="btn btn-primary rounded-pill px-4">Add milestone</a>
+    }
 </div>
 
 @if (!string.IsNullOrWhiteSpace(Model.PlanMessage))
 {
     <div class="alert alert-warning rounded-4 shadow-sm mb-4" role="status">
         <i class="bi bi-lock me-1"></i> @Model.PlanMessage
-    </div>
-}
-
-@if (Model.CanEditPlan)
-{
-    <div class="alert alert-light border rounded-3 small mb-4">
-        <i class="bi bi-info-circle text-primary me-1"></i>
-        Milestones are shown by due date. Edit a milestone only while it is pending or in progress, and delete it only while it is pending.
-    </div>
-}
-else if (Model.IsCoordinatorOrAdmin)
-{
-    <div class="alert alert-light border rounded-3 small mb-4">
-        <i class="bi bi-eye text-primary me-1"></i>
-        You can view this plan. Only the team leader or the project's supervisor can change it.
-    </div>
-}
-else if (Model.IsAcceptedMember)
-{
-    <div class="alert alert-light border rounded-3 small mb-4">
-        <i class="bi bi-info-circle text-primary me-1"></i>
-        You can start and submit milestones. Only the team leader or the project's supervisor can add, edit or delete milestones.
     </div>
 }
 
@@ -205,6 +160,7 @@ else
                     {
                         <div class="small text-danger mt-2">
                             <i class="bi bi-exclamation-circle me-1"></i>@item.CannotSubmitReason
+                            <a asp-controller="Progress" asp-action="Details" asp-route-id="@Model.ProjectId">Open progress</a>
                         </div>
                     }
                     @if (!string.IsNullOrWhiteSpace(item.DeleteBlockedReason))
