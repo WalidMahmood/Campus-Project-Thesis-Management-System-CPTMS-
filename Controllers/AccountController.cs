@@ -67,7 +67,7 @@ namespace CPTMS.Controllers
                 user.UserName!,
                 model.Password,
                 model.RememberMe,
-                lockoutOnFailure: false);
+                lockoutOnFailure: true);
 
             if (result.Succeeded)
             {
