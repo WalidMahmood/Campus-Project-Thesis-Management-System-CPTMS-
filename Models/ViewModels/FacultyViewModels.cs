@@ -7,10 +7,13 @@ namespace CPTMS.Models.ViewModels
         [Display(Name = "Search by name, interest, or eligibility")]
         public string? SearchQuery { get; set; }
 
-        [Display(Name = "Only faculty with open slots")]
+        [Display(Name = "Only faculty accepting students")]
         public bool HasOpenSlotsOnly { get; set; }
 
         public List<FacultyAvailabilityItemViewModel> Results { get; set; } = new();
+        public int TotalCount { get; set; }
+        public int PageNumber { get; set; } = 1;
+        public int TotalPages { get; set; } = 1;
     }
 
     public class FacultyAvailabilityItemViewModel
@@ -28,6 +31,28 @@ namespace CPTMS.Models.ViewModels
         public int ApprovedCapacityLimit { get; set; }
         public int RemainingSlots { get; set; }
         public int TopicCount { get; set; }
+
+        // Filled only for people read from Data/bracu_faculty.json. They have no account here.
+        public string? ProfileUrl { get; set; }
+        public string ThesisStatus { get; set; } = string.Empty;
+        public string ThesisLevel { get; set; } = string.Empty;
+        public string ThesisTypes { get; set; } = string.Empty;
+
+        public bool IsFromBracuList => ProfileUrl != null;
+        public bool IsAccepting => IsFromBracuList ? ThesisStatus == "Accepting" : HasOpenSlots;
+
+        // Text for the card. Every card shows the same details.
+        public string StatusText
+        {
+            get
+            {
+                if (IsAccepting) return "Accepting";
+                if (IsFromBracuList && ThesisStatus == "") return "Status not listed";
+                return "Not accepting";
+            }
+        }
+
+        public string SlotsText => IsFromBracuList ? "Not published" : $"{RemainingSlots} of {MaxSupervisionLoad}";
 
         public bool HasOpenSlots =>
             CurrentSupervisionLoad < MaxSupervisionLoad &&

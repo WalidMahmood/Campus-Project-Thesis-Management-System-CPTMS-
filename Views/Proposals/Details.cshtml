@@ -11,10 +11,15 @@
     <h2 class="fw-bold mt-1 mb-2">@proposal.Title</h2>
     <partial name="_StatusBadge" model="proposal.DecisionStatus" />
     <span class="text-muted ms-2">Version @proposal.VersionNo</span>
+    <a asp-action="History" asp-route-id="@proposal.ProjectId" class="ms-2">Version history</a>
 </div>
 
 <div class="row g-4">
     <div class="col-lg-8">
+        @if (Model.RevisionNote != null)
+        {
+            <partial name="_RevisionNote" model="Model.RevisionNote" />
+        }
         @if (proposal.Reviews.Any())
         {
             <div class="card border-0 shadow-sm rounded-4 mb-4">
@@ -30,6 +35,17 @@
         @if (Model.CanReview)
         {
             <a asp-controller="ProposalReviews" asp-action="Review" asp-route-id="@proposal.ProposalId" class="btn btn-primary rounded-pill w-100 mb-4">Review this proposal</a>
+        }
+
+        @if (Model.NewerVersionId != null)
+        {
+            <div class="alert alert-light border rounded-3">
+                This is an older version. <a asp-action="Details" asp-route-id="@Model.NewerVersionId">Open the next version</a>
+            </div>
+        }
+        else if (Model.IsLeader && proposal.DecisionStatus == ProposalStatuses.RevisionRequested)
+        {
+            <a asp-action="Revise" asp-route-id="@proposal.ProposalId" class="btn btn-primary rounded-pill w-100 mb-4">Revise proposal</a>
         }
 
         @if (isDraft && Model.IsLeader)
@@ -49,6 +65,25 @@
                         </form>
                     }
                     <a asp-action="Edit" asp-route-id="@proposal.ProposalId" class="btn btn-outline-secondary rounded-pill w-100">Edit draft</a>
+                </div>
+            </div>
+        }
+
+        @if (proposal.DecisionStatus == ProposalStatuses.Approved && project.Milestones.Any())
+        {
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">Project stages</h6>
+                    @foreach (var stage in project.Milestones.OrderBy(m => m.DueDate))
+                    {
+                        <div class="d-flex justify-content-between small mb-2">
+                            <div>
+                                <div class="fw-semibold">@stage.Title</div>
+                                <div class="text-muted">Due @stage.DueDate.ToString("dd MMM yyyy")</div>
+                            </div>
+                            <span class="text-muted">@stage.Status</span>
+                        </div>
+                    }
                 </div>
             </div>
         }

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using CPTMS.Data;
 using CPTMS.Models.Entities;
 using CPTMS.Models.ViewModels;
@@ -11,25 +12,31 @@ namespace CPTMS.Controllers
     [Authorize]
     public class FacultyController : Controller
     {
+        private const int PageSize = 20;
+
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ILogger<FacultyController> _logger;
+        private readonly IWebHostEnvironment _environment;
 
         public FacultyController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            ILogger<FacultyController> logger)
+            ILogger<FacultyController> logger,
+            IWebHostEnvironment environment)
         {
             _context = context;
             _userManager = userManager;
             _logger = logger;
+            _environment = environment;
         }
 
         // GET: /Faculty/Availability
         [HttpGet]
-        public async Task<IActionResult> Availability(string? searchQuery, bool hasOpenSlotsOnly = false)
+        public async Task<IActionResult> Availability(string? searchQuery, bool hasOpenSlotsOnly = false, int page = 1)
         {
             var items = await BuildAvailabilityAsync();
+            items.AddRange(await LoadBracuFacultyAsync());
 
             if (!string.IsNullOrWhiteSpace(searchQuery))
             {
@@ -44,16 +51,28 @@ namespace CPTMS.Controllers
 
             if (hasOpenSlotsOnly)
             {
-                items = items.Where(i => i.HasOpenSlots).ToList();
+                items = items.Where(i => i.IsAccepting).ToList();
             }
+
+            // Show one page of cards at a time.
+            var totalPages = Math.Max(1, (int)Math.Ceiling(items.Count / (double)PageSize));
+            page = Math.Clamp(page, 1, totalPages);
 
             var model = new FacultyAvailabilityViewModel
             {
                 SearchQuery = searchQuery,
                 HasOpenSlotsOnly = hasOpenSlotsOnly,
+                TotalCount = items.Count,
+                PageNumber = page,
+                TotalPages = totalPages,
+                // Supervisors with accounts first, then people who are accepting students.
+                // The BRACU list keeps its own order, from professors to lecturers.
                 Results = items
-                    .OrderByDescending(i => i.HasOpenSlots)
-                    .ThenBy(i => i.FullName)
+                    .OrderBy(i => i.IsFromBracuList)
+                    .ThenByDescending(i => i.IsAccepting)
+                    .ThenByDescending(i => i.ThesisStatus)
+                    .Skip((page - 1) * PageSize)
+                    .Take(PageSize)
                     .ToList()
             };
 
@@ -213,6 +232,22 @@ namespace CPTMS.Controllers
             return RedirectToAction(nameof(ManageLimits));
         }
 
+        // Reads the faculty list copied from the BRACU CSE website.
+        private async Task<List<FacultyAvailabilityItemViewModel>> LoadBracuFacultyAsync()
+        {
+            var path = Path.Combine(_environment.ContentRootPath, "Data", "bracu_faculty.json");
+            var json = await System.IO.File.ReadAllTextAsync(path);
+            var faculty = JsonSerializer.Deserialize<List<FacultyAvailabilityItemViewModel>>(json)
+                ?? new List<FacultyAvailabilityItemViewModel>();
+
+            foreach (var person in faculty)
+            {
+                person.Department = "Computer Science and Engineering";
+                person.EligibilityConditions = "Follows the BRACU CSE thesis policy.";
+            }
+            return faculty;
+        }
+
         private async Task<List<FacultyAvailabilityItemViewModel>> BuildAvailabilityAsync()
         {
             var supervisors = await _userManager.GetUsersInRoleAsync("Supervisor");
@@ -244,7 +279,9 @@ namespace CPTMS.Controllers
                     MaxSupervisionLoad = profile?.MaxSupervisionLoad ?? 0,
                     ApprovedCapacityLimit = profile?.ApprovedCapacityLimit ?? 0,
                     RemainingSlots = Math.Max(0, (profile?.MaxSupervisionLoad ?? 0) - (profile?.CurrentSupervisionLoad ?? 0)),
-                    TopicCount = topicCounts.TryGetValue(supervisor.Id, out var count) ? count : 0
+                    TopicCount = topicCounts.TryGetValue(supervisor.Id, out var count) ? count : 0,
+                    ThesisLevel = "Undergraduate",
+                    ThesisTypes = "Thesis, Project"
                 };
             }).ToList();
         }

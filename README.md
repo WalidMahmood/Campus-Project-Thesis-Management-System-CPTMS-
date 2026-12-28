@@ -7,7 +7,7 @@
 ![Course](https://img.shields.io/badge/Course-CSE470:_Software_Engineering-orange)
 ![Section](https://img.shields.io/badge/Section-13-informational)
 
-**Campus Project & Thesis Management System (CPTMS)** is an academic workflow management system engineered for university departments. It coordinates the lifecycle of undergraduate course projects and theses—from team formation and eligibility checking, topic discovery, and supervisor matching, through milestone deliverable tracking, defense scheduling, and rubric-based evaluations.
+**Campus Project & Thesis Management System (CPTMS)** is an academic workflow management system engineered for university departments. It coordinates the lifecycle of undergraduate final-year projects and theses—from team formation and eligibility checking, topic discovery, and supervisor matching, through milestone deliverable tracking, defense scheduling, and rubric-based evaluations.
 
 ---
 

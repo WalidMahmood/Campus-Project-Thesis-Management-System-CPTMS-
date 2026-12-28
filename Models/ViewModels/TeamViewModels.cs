@@ -12,8 +12,8 @@ namespace CPTMS.Models.ViewModels
         public string? Description { get; set; }
         public string LeaderName { get; set; } = "Unassigned";
         public int AcceptedMemberCount { get; set; }
-        public int MinTeamSize { get; set; } = 2;
-        public int MaxTeamSize { get; set; } = 4;
+        public int MinTeamSize { get; set; } = 1;
+        public int MaxTeamSize { get; set; } = 5;
         public bool IsApproved { get; set; }
         public bool IsLocked { get; set; }
         public bool HasPendingRequestFromCurrentUser { get; set; }

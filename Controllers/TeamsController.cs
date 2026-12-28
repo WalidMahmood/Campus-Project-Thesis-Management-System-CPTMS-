@@ -74,8 +74,8 @@ namespace CPTMS.Controllers
                     Description = team.Description,
                     LeaderName = leader,
                     AcceptedMemberCount = accepted.Count,
-                    MinTeamSize = rule?.MinTeamSize ?? 2,
-                    MaxTeamSize = rule?.MaxTeamSize ?? 4,
+                    MinTeamSize = rule?.MinTeamSize ?? 1,
+                    MaxTeamSize = rule?.MaxTeamSize ?? 5,
                     IsApproved = team.IsApproved,
                     IsLocked = team.IsLocked,
                     HasPendingRequestFromCurrentUser = currentUserId != null &&

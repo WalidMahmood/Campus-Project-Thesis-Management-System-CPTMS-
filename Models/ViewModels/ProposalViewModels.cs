@@ -43,7 +43,13 @@ namespace CPTMS.Models.ViewModels
         [Display(Name = "Technology plan")]
         public string TechnologyStack { get; set; } = string.Empty;
 
+        // Needed only when the team answers a revision request. The service checks it.
+        [StringLength(2000)]
+        [Display(Name = "What did you change?")]
+        public string? ResponseToFeedback { get; set; }
+
         // Shown on the form but never read from the request.
+        public ProposalReview? RevisionRequest { get; set; }
         public string TeamName { get; set; } = string.Empty;
         public string ProjectType { get; set; } = string.Empty;
     }
@@ -63,5 +69,16 @@ namespace CPTMS.Models.ViewModels
         public Proposal Proposal { get; set; } = null!;
         public bool IsLeader { get; set; }
         public bool CanReview { get; set; }
+        public int? NewerVersionId { get; set; }
+        public RevisionNoteViewModel? RevisionNote { get; set; }
+    }
+
+    // Shows how a new version answers the last revision request.
+    public class RevisionNoteViewModel
+    {
+        public int PreviousVersionNo { get; set; }
+        public string Response { get; set; } = string.Empty;
+        public List<string> Changed { get; set; } = new();
+        public List<string> NotChanged { get; set; } = new();
     }
 }

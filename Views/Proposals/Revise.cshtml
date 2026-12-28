@@ -1,0 +1,27 @@
+@model ProposalFormViewModel
+@{
+    ViewData["Title"] = "Revise proposal";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="fw-bold mb-1">Revise your proposal</h2>
+        <p class="text-muted mb-4">@Model.TeamName &bull; Your earlier version is kept as it was.</p>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <form asp-action="Revise" asp-route-id="@Model.ProposalId" method="post" novalidate>
+                    <partial name="_ProposalForm" model="Model" />
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-action="Details" asp-route-id="@Model.ProposalId" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Save new version</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

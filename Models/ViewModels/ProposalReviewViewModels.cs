@@ -20,8 +20,12 @@ namespace CPTMS.Models.ViewModels
         [Display(Name = "Feedback for the team")]
         public string? Feedback { get; set; }
 
+        // Sections the team must change. Needed only for a revision request.
+        public List<string> Sections { get; set; } = new();
+
         // Shown on the page but never read from the request.
         public Proposal? Proposal { get; set; }
         public string Stage { get; set; } = string.Empty;
+        public RevisionNoteViewModel? RevisionNote { get; set; }
     }
 }

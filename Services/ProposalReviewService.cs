@@ -4,7 +4,7 @@ using CPTMS.Models.Entities;
 namespace CPTMS.Services
 {
     // Workflow: Draft -> SupervisorReview -> DepartmentReview -> Approved.
-    // Either reviewer can also reject.
+    // Either reviewer can also reject, or ask for a revision. A revised version starts again at the supervisor.
     public class ProposalReviewService : IProposalReviewService
     {
         private readonly ApplicationDbContext _context;
@@ -33,23 +33,37 @@ namespace CPTMS.Services
             return null;
         }
 
-        public async Task<string?> DecideAsync(Proposal proposal, string stage, string reviewerId, string decision, string? feedback)
+        public async Task<string?> DecideAsync(Proposal proposal, string stage, string reviewerId, string decision, string? feedback, List<string> sections)
         {
             var project = proposal.Project!;
             feedback = string.IsNullOrWhiteSpace(feedback) ? null : feedback.Trim();
 
-            if (decision != ProposalStatuses.Approved && decision != ProposalStatuses.Rejected)
+            if (decision != ProposalStatuses.Approved &&
+                decision != ProposalStatuses.RevisionRequested &&
+                decision != ProposalStatuses.Rejected)
             {
                 return "Choose a valid decision.";
             }
 
-            // A team must always be told why it was turned down.
-            if (decision == ProposalStatuses.Rejected && (feedback == null || feedback.Length < 10))
+            // A team must always be told why its proposal was not approved.
+            if (decision != ProposalStatuses.Approved && (feedback == null || feedback.Length < 10))
             {
                 return "Write at least 10 characters of feedback so the team knows why.";
             }
 
-            if (decision == ProposalStatuses.Rejected)
+            // Keep only real section names, and point the team to at least one.
+            var sectionsToChange = ProposalSections.All.Where(s => sections.Contains(s)).ToList();
+            if (decision == ProposalStatuses.RevisionRequested && sectionsToChange.Count == 0)
+            {
+                return "Tick at least one section the team should change.";
+            }
+
+            if (decision == ProposalStatuses.RevisionRequested)
+            {
+                proposal.DecisionStatus = ProposalStatuses.RevisionRequested;
+                project.Status = ProjectStatuses.Draft;
+            }
+            else if (decision == ProposalStatuses.Rejected)
             {
                 proposal.DecisionStatus = ProposalStatuses.Rejected;
                 project.Status = ProjectStatuses.Draft;
@@ -63,6 +77,9 @@ namespace CPTMS.Services
             {
                 proposal.DecisionStatus = ProposalStatuses.Approved;
                 project.Status = ProjectStatuses.Approved;
+
+                // The project now starts its three BRACU stages.
+                _context.Milestones.AddRange(ProjectStages.Create(project, DateTime.UtcNow.Date));
             }
 
             proposal.UpdatedAt = DateTime.UtcNow;
@@ -72,7 +89,8 @@ namespace CPTMS.Services
                 ReviewerId = reviewerId,
                 Stage = stage,
                 Decision = decision,
-                Feedback = feedback
+                Feedback = feedback,
+                SectionsToChange = decision == ProposalStatuses.RevisionRequested ? string.Join(", ", sectionsToChange) : null
             });
 
             // One save, so the status and its review record can never disagree.
@@ -88,7 +106,13 @@ namespace CPTMS.Services
                 .Select(m => m.StudentId);
 
             string message;
-            if (decision == ProposalStatuses.Rejected)
+            string type = NotificationTypes.ReviewDecision;
+            if (decision == ProposalStatuses.RevisionRequested)
+            {
+                type = NotificationTypes.RevisionRequested;
+                message = $"\"{proposal.Title}\" needs changes. Read the feedback, then send a new version.";
+            }
+            else if (decision == ProposalStatuses.Rejected)
             {
                 message = $"\"{proposal.Title}\" was rejected. Read the feedback for the reason.";
             }
@@ -103,7 +127,7 @@ namespace CPTMS.Services
 
             await _notificationService.NotifyAsync(
                 memberIds,
-                NotificationTypes.ReviewDecision,
+                type,
                 "Decision on your proposal",
                 message,
                 $"/Proposals/Details/{proposal.ProposalId}");

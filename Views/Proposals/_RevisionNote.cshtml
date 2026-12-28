@@ -1,0 +1,13 @@
+@model RevisionNoteViewModel
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4 p-md-5">
+        <h5 class="fw-bold mb-3">What changed since version @Model.PreviousVersionNo</h5>
+        <p class="review-text">@Model.Response</p>
+        <p class="small text-muted mb-1">Changed: @(Model.Changed.Any() ? string.Join(", ", Model.Changed) : "nothing yet")</p>
+        @if (Model.NotChanged.Any())
+        {
+            <p class="small text-warning-emphasis mb-0">Asked for but not changed: @string.Join(", ", Model.NotChanged)</p>
+        }
+    </div>
+</div>

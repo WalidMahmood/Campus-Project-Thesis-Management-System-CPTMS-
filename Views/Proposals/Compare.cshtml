@@ -1,0 +1,38 @@
+@model ProposalCompareViewModel
+@{
+    ViewData["Title"] = "Compare versions";
+}
+
+<div class="mb-4">
+    <a asp-action="History" asp-route-id="@Model.Newer.ProjectId" class="small text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Proposal history</a>
+    <h2 class="fw-bold mb-1 mt-1">Version @Model.Older.VersionNo and version @Model.Newer.VersionNo</h2>
+    <p class="text-muted mb-0">Only the sections that changed are shown.</p>
+</div>
+
+@if (!Model.Changed.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body text-center py-5">
+            <h5 class="fw-bold mb-0">These versions are the same</h5>
+        </div>
+    </div>
+}
+
+@foreach (var name in Model.Changed)
+{
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">@name</h5>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="small text-muted mb-1">Version @Model.Older.VersionNo</div>
+                    <p class="review-text mb-0">@ProposalSections.GetText(Model.Older, name)</p>
+                </div>
+                <div class="col-md-6">
+                    <div class="small text-muted mb-1">Version @Model.Newer.VersionNo</div>
+                    <p class="review-text mb-0">@ProposalSections.GetText(Model.Newer, name)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
