@@ -52,10 +52,6 @@ body {
     border-color: #133c6a;
 }
 
-.demo-login-box {
-    border-left: 3px solid var(--accent-color) !important;
-}
-
 /* Proposal text keeps the line breaks the student typed */
 .proposal-section p {
     white-space: pre-line;

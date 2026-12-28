@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CPTMS.Models.ViewModels
 {
-    public class RegisterViewModel
+    public class RegisterViewModel : IValidatableObject
     {
         [Required(ErrorMessage = "Full Name is required.")]
         [StringLength(100, ErrorMessage = "Name cannot exceed 100 characters.")]
@@ -21,9 +21,18 @@ namespace CPTMS.Models.ViewModels
         [Display(Name = "Student ID / Faculty Code")]
         public string? StudentIdNumber { get; set; }
 
-        [Required(ErrorMessage = "Department is required.")]
-        [Display(Name = "Department")]
-        public string Department { get; set; } = "Computer Science and Engineering";
+        // Students fill these in. The coordinator checks them before approving a team.
+        [Range(0.0, 4.0, ErrorMessage = "CGPA must be between 0.00 and 4.00.")]
+        [Display(Name = "CGPA")]
+        public double? CGPA { get; set; }
+
+        [Range(0, 200, ErrorMessage = "Completed credits must be between 0 and 200.")]
+        [Display(Name = "Completed Credits")]
+        public int? CompletedCredits { get; set; }
+
+        [Range(1, 16, ErrorMessage = "Semester must be between 1 and 16.")]
+        [Display(Name = "Semester")]
+        public int? Semester { get; set; }
 
         [Required(ErrorMessage = "Password is required.")]
         [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 6)]
@@ -35,5 +44,33 @@ namespace CPTMS.Models.ViewModels
         [Display(Name = "Confirm Password")]
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (!string.Equals(Role, "Student", StringComparison.OrdinalIgnoreCase))
+            {
+                yield break;
+            }
+
+            if (string.IsNullOrWhiteSpace(StudentIdNumber))
+            {
+                yield return new ValidationResult("Student ID is required.", new[] { nameof(StudentIdNumber) });
+            }
+
+            if (CGPA == null)
+            {
+                yield return new ValidationResult("CGPA is required.", new[] { nameof(CGPA) });
+            }
+
+            if (CompletedCredits == null)
+            {
+                yield return new ValidationResult("Completed credits are required.", new[] { nameof(CompletedCredits) });
+            }
+
+            if (Semester == null)
+            {
+                yield return new ValidationResult("Semester is required.", new[] { nameof(Semester) });
+            }
+        }
     }
 }
