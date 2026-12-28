@@ -63,19 +63,20 @@
                 <i class="bi bi-person-x fs-4"></i>
             </div>
             <h5 class="fw-bold mb-2">No faculty match your filters</h5>
-            <p class="text-muted mb-3">Try another keyword or turn off the "open slots only" filter.</p>
+            <p class="text-muted mb-3">Try another keyword or turn off the "accepting students" filter.</p>
             <a asp-action="Availability" class="btn btn-outline-primary rounded-pill px-4">Show all faculty</a>
         </div>
     </div>
 }
 else
 {
+    <p class="small text-muted">
+        @Model.TotalCount faculty. BRACU details are from the <a href="https://cse.bracu.ac.bd/faculty_list" target="_blank" rel="noopener">CSE website</a>, 27 Dec 2026.
+        Only supervisors with an account here can be assigned to a team.
+    </p>
     <div class="row g-4">
         @foreach (var faculty in Model.Results)
         {
-            var barClass = faculty.CurrentSupervisionLoad >= faculty.MaxSupervisionLoad
-                ? "bg-danger"
-                : (faculty.LoadPercentage >= 75 ? "bg-warning" : "bg-success");
             var isMe = faculty.UserId == currentUserId;
 
             <div class="col-xl-6">
@@ -97,20 +98,16 @@ else
                                     }
                                     @faculty.Department
                                 </div>
-                                <a href="mailto:@faculty.Email" class="small text-decoration-none">@faculty.Email</a>
+                                @if (faculty.IsFromBracuList)
+                                {
+                                    <a href="@faculty.ProfileUrl" target="_blank" rel="noopener" class="small text-decoration-none">BRACU profile</a>
+                                }
+                                else
+                                {
+                                    <a href="mailto:@faculty.Email" class="small text-decoration-none">@faculty.Email</a>
+                                }
                             </div>
-                            @if (faculty.HasOpenSlots)
-                            {
-                                <span class="badge bg-success-subtle text-success-emphasis">
-                                    <i class="bi bi-check-circle me-1"></i>Open slots
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary-subtle text-secondary-emphasis">
-                                    <i class="bi bi-pause-circle me-1"></i>At capacity
-                                </span>
-                            }
+                            <span class="badge @(faculty.IsAccepting ? "bg-success-subtle text-success-emphasis" : "bg-secondary-subtle text-secondary-emphasis")">@faculty.StatusText</span>
                         </div>
 
                         <div class="mb-3">
@@ -129,40 +126,30 @@ else
                         }
 
                         <div class="mt-auto">
-                            <div class="d-flex justify-content-between small text-muted mb-1">
-                                <span>Current load / declared maximum</span>
-                                <span class="fw-semibold">@faculty.CurrentSupervisionLoad / @faculty.MaxSupervisionLoad</span>
-                            </div>
-                            <div class="progress mb-3" style="height: 8px;">
-                                <div class="progress-bar @barClass" role="progressbar"
-                                     style="width: @faculty.LoadPercentage%;"
-                                     aria-valuenow="@faculty.LoadPercentage" aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
-
-                            <div class="row g-2 text-center mb-3">
-                                <div class="col-4">
-                                    <div class="border rounded-3 py-2">
-                                        <div class="fw-bold">@faculty.ApprovedCapacityLimit</div>
-                                        <div class="small text-muted">Approved ceiling</div>
+                            <div class="row g-2 text-center">
+                                <div class="col-12 col-sm-4">
+                                    <div class="border rounded-3 py-2 px-1 h-100">
+                                        <div class="small fw-bold">@(faculty.ThesisLevel == "" ? "–" : faculty.ThesisLevel)</div>
+                                        <div class="small text-muted">Level</div>
                                     </div>
                                 </div>
-                                <div class="col-4">
-                                    <div class="border rounded-3 py-2">
-                                        <div class="fw-bold">@faculty.RemainingSlots</div>
+                                <div class="col-12 col-sm-4">
+                                    <div class="border rounded-3 py-2 px-1 h-100">
+                                        <div class="small fw-bold">@(faculty.ThesisTypes == "" ? "–" : faculty.ThesisTypes)</div>
+                                        <div class="small text-muted">Type</div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-4">
+                                    <div class="border rounded-3 py-2 px-1 h-100">
+                                        <div class="small fw-bold">@faculty.SlotsText</div>
                                         <div class="small text-muted">Slots left</div>
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <div class="border rounded-3 py-2">
-                                        <div class="fw-bold">@faculty.TopicCount</div>
-                                        <div class="small text-muted">Topics offered</div>
                                     </div>
                                 </div>
                             </div>
 
                             @if (isMe)
                             {
-                                <a asp-action="EditProfile" class="btn btn-outline-primary btn-sm rounded-pill w-100">
+                                <a asp-action="EditProfile" class="btn btn-outline-primary btn-sm rounded-pill w-100 mt-3">
                                     <i class="bi bi-sliders me-1"></i> Update My Supervision Profile
                                 </a>
                             }
@@ -172,4 +159,18 @@ else
             </div>
         }
     </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4" aria-label="Faculty pages">
+            <ul class="pagination justify-content-center flex-wrap">
+                @for (var i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                        <a class="page-link" asp-action="Availability" asp-route-page="@i" asp-route-searchQuery="@Model.SearchQuery" asp-route-hasOpenSlotsOnly="@Model.HasOpenSlotsOnly">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
 }
