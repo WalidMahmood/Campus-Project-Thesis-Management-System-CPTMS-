@@ -92,6 +92,7 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<OneSaveAtATimeMiddleware>();
 
 // 5. Default MVC Route: /Home/Index
 app.MapControllerRoute(
