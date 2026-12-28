@@ -636,8 +636,9 @@ namespace CPTMS.Controllers
 
                 // Only the team leader or the project's supervisor can edit or delete plan items.
                 item.CanEdit = canEditPlan && (isPending || isInProgress);
-                item.CanDelete = canEditPlan && isPending && dependents.Count == 0;
-                if (canEditPlan && isPending && dependents.Count > 0)
+                bool isMainStage = ProjectStages.IsMainStage(milestone.Title);
+                item.CanDelete = canEditPlan && isPending && dependents.Count == 0 && !isMainStage;
+                if (canEditPlan && isPending && dependents.Count > 0 && !isMainStage)
                 {
                     string names = string.Join(", ", dependents.Select(d => $"\"{d.Title}\""));
                     item.DeleteBlockedReason = dependents.Count == 1
