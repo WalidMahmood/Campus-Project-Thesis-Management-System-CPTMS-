@@ -85,6 +85,17 @@ else
     app.UseDeveloperExceptionPage();
 }
 
+// Show a friendly page for a wrong address or an expired form.
+app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
+
+// Basic browser protection: no file type guessing, and no other site can show our pages in a frame.
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
+    await next();
+});
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
