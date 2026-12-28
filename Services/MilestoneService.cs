@@ -286,6 +286,13 @@ namespace CPTMS.Services
             {
                 milestone.Status = MilestoneStatuses.Completed;
                 milestone.CompletedAt = DateTime.UtcNow;
+
+                bool isLastOne = milestones.All(m => m.MilestoneId == milestoneId || m.Status == MilestoneStatuses.Completed);
+                if (isLastOne && milestones.Any(m => m.Title == ProjectStages.FinalDefense))
+                {
+                    await CloseProjectAsync(project);
+                }
+
                 await _context.SaveChangesAsync();
                 await NotifyMembersAsync(project, "Milestone completed", $"{milestone.Title} has been marked as completed.");
                 return null;
@@ -302,6 +309,18 @@ namespace CPTMS.Services
             }
 
             return "This status change is not allowed.";
+        }
+
+        // The project is finished, so the supervisor gets the slot back.
+        private async Task CloseProjectAsync(Project project)
+        {
+            project.Status = ProjectStatuses.Completed;
+
+            var profile = await _context.FacultyProfiles.FirstOrDefaultAsync(p => p.UserId == project.SupervisorId);
+            if (profile != null)
+            {
+                profile.CurrentSupervisionLoad = Math.Max(0, profile.CurrentSupervisionLoad - 1);
+            }
         }
 
         private static string? CheckPlanEditable(string projectStatus)
