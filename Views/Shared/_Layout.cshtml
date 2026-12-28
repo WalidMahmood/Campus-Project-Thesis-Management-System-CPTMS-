@@ -102,11 +102,6 @@
                                 </ul>
                             </li>
                         }
-                        <li class="nav-item">
-                            <a class="nav-link d-inline-flex align-items-center text-nowrap" asp-controller="Home" asp-action="Privacy">
-                                <i class="bi bi-shield-check me-1"></i> System Info
-                            </a>
-                        </li>
                     </ul>
                     <!-- Authentication state partial -->
                     <partial name="_LoginPartial" />
@@ -149,8 +144,7 @@
                 <span class="text-secondary ms-2">| BRAC University CSE470 (Sec 13)</span>
             </div>
             <div>
-                <span class="badge bg-secondary-subtle text-secondary me-2">Faculty: Mr. Soumya Swagata Biswas</span>
-                <span class="badge bg-primary-subtle text-primary">Sprint 1 Active</span>
+                <a asp-controller="Home" asp-action="Privacy" class="small text-muted">System info</a>
             </div>
         </div>
     </footer>
