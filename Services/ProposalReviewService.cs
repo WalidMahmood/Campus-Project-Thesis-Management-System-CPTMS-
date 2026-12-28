@@ -108,7 +108,26 @@ namespace CPTMS.Services
             // One save, so the status and its review record can never disagree.
             await _context.SaveChangesAsync();
             await NotifyTeamAsync(proposal, stage, decision);
+            if (proposal.DecisionStatus == ProposalStatuses.DepartmentReview)
+            {
+                await NotifyCoordinatorsAsync(proposal);
+            }
             return null;
+        }
+
+        private async Task NotifyCoordinatorsAsync(Proposal proposal)
+        {
+            var coordinatorIds = await _context.Users
+                .Where(u => u.UserRole == "Coordinator")
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            await _notificationService.NotifyAsync(
+                coordinatorIds,
+                NotificationTypes.ReviewDecision,
+                "Proposal waiting for your review",
+                $"The supervisor approved \"{proposal.Title}\". It now needs the department's decision.",
+                $"/ProposalReviews/Review/{proposal.ProposalId}");
         }
 
         private async Task NotifyTeamAsync(Proposal proposal, string stage, string decision)
