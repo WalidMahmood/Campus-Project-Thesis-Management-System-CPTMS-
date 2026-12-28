@@ -1,5 +1,6 @@
 using CPTMS.Data;
 using CPTMS.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace CPTMS.Services
 {
@@ -31,6 +32,17 @@ namespace CPTMS.Services
             }
 
             return null;
+        }
+
+        public async Task<int> CountWaitingAsync(string userId, bool isCoordinator)
+        {
+            if (isCoordinator)
+            {
+                return await _context.Proposals.CountAsync(p => p.DecisionStatus == ProposalStatuses.DepartmentReview);
+            }
+
+            return await _context.Proposals.CountAsync(p =>
+                p.DecisionStatus == ProposalStatuses.SupervisorReview && p.Project!.SupervisorId == userId);
         }
 
         public async Task<string?> DecideAsync(Proposal proposal, string stage, string reviewerId, string decision, string? feedback, List<string> sections)
