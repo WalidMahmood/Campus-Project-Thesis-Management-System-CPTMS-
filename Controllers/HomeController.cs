@@ -53,6 +53,12 @@ namespace CPTMS.Controllers
             return View();
         }
 
+        // Shown for 404 and other error codes. It has no verb, because it also runs after a failed form post.
+        public IActionResult StatusPage(int code)
+        {
+            return View(code);
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

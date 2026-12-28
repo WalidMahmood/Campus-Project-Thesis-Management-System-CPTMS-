@@ -1,0 +1,24 @@
+@model int
+@{
+    string title = "Something went wrong";
+    string message = "The page could not be shown. Go back and try again.";
+    if (Model == 404)
+    {
+        title = "Page not found";
+        message = "This page does not exist, or you cannot open it.";
+    }
+    if (Model == 400)
+    {
+        title = "This form has expired";
+        message = "Go back, refresh the page and try again.";
+    }
+    ViewData["Title"] = title;
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-6 text-center">
+        <h2 class="fw-bold">@title</h2>
+        <p class="text-muted mb-4">@message</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary rounded-pill px-4">Go to dashboard</a>
+    </div>
+</div>
