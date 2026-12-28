@@ -14,6 +14,27 @@
     <a asp-action="History" asp-route-id="@proposal.ProjectId" class="ms-2">Version history</a>
 </div>
 
+@if (Model.NewerVersionId != null)
+{
+    <div class="alert alert-light border rounded-3">
+        This is an older version. <a asp-action="Details" asp-route-id="@Model.NewerVersionId">Open the next version</a>
+    </div>
+}
+else if (proposal.DecisionStatus == ProposalStatuses.RevisionRequested)
+{
+    <div class="alert alert-warning rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <span>A reviewer asked for changes. @(Model.IsLeader ? "Read the review below, then send a new version." : "The team leader can send a new version.")</span>
+        @if (Model.IsLeader)
+        {
+            <a asp-action="Revise" asp-route-id="@proposal.ProposalId" class="btn btn-primary rounded-pill px-4">Revise proposal</a>
+        }
+    </div>
+}
+else if (proposal.DecisionStatus != ProposalStatuses.Rejected)
+{
+    <partial name="_ReviewSteps" model="proposal.DecisionStatus" />
+}
+
 <div class="row g-4">
     <div class="col-lg-8">
         @if (Model.RevisionNote != null)
@@ -35,17 +56,6 @@
         @if (Model.CanReview)
         {
             <a asp-controller="ProposalReviews" asp-action="Review" asp-route-id="@proposal.ProposalId" class="btn btn-primary rounded-pill w-100 mb-4">Review this proposal</a>
-        }
-
-        @if (Model.NewerVersionId != null)
-        {
-            <div class="alert alert-light border rounded-3">
-                This is an older version. <a asp-action="Details" asp-route-id="@Model.NewerVersionId">Open the next version</a>
-            </div>
-        }
-        else if (Model.IsLeader && proposal.DecisionStatus == ProposalStatuses.RevisionRequested)
-        {
-            <a asp-action="Revise" asp-route-id="@proposal.ProposalId" class="btn btn-primary rounded-pill w-100 mb-4">Revise proposal</a>
         }
 
         @if (isDraft && Model.IsLeader)

@@ -1,0 +1,23 @@
+@model string
+@{
+    // Shows where this version is: with the team, the supervisor, the department, or approved.
+    string[] steps = { "Team writes", "Supervisor decides", "Department decides", "Approved" };
+    int current = 0;
+    if (Model == ProposalStatuses.SupervisorReview) current = 1;
+    if (Model == ProposalStatuses.DepartmentReview) current = 2;
+    if (Model == ProposalStatuses.Approved) current = 4;
+}
+<div class="row row-cols-2 row-cols-lg-4 g-2 mb-4">
+    @for (int i = 0; i < steps.Length; i++)
+    {
+        <div class="col">
+            <div class="step-card @(i < current ? "is-done" : i == current ? "is-current" : "")">
+                @if (i < current)
+                {
+                    <i class="bi bi-check-circle-fill text-success me-1"></i>
+                }
+                <span class="small fw-semibold">@(i + 1). @steps[i]</span>
+            </div>
+        </div>
+    }
+</div>

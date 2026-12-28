@@ -75,6 +75,30 @@ body {
     max-width: 70ch;
 }
 
+/* One step or count box. Used on the dashboard and on proposal pages. */
+.step-card {
+    display: block;
+    height: 100%;
+    padding: 0.9rem 1rem;
+    color: inherit;
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid #dfe5ec;
+    border-radius: 0.75rem;
+}
+
+a.step-card:hover {
+    border-color: #1a4f8b;
+}
+
+.step-card.is-done {
+    border-color: #a3cfbb;
+}
+
+.step-card.is-current {
+    border: 2px solid #1a4f8b;
+}
+
 /* Laptop and mid-size screens: a tighter menu so every link and Logout fit on one line */
 @media (min-width: 1200px) and (max-width: 1799.98px) {
     .navbar .nav-link {
