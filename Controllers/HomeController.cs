@@ -1,5 +1,6 @@
 using CPTMS.Models.Entities;
 using CPTMS.Models.ViewModels;
+using CPTMS.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -9,24 +10,41 @@ namespace CPTMS.Controllers
     public class HomeController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly ILogger<HomeController> _logger;
+        private readonly IDashboardService _dashboardService;
 
-        public HomeController(UserManager<ApplicationUser> userManager, ILogger<HomeController> logger)
+        public HomeController(UserManager<ApplicationUser> userManager, IDashboardService dashboardService)
         {
             _userManager = userManager;
-            _logger = logger;
+            _dashboardService = dashboardService;
         }
 
-        // GET: /Home/Index (Accessible to all, dynamic content based on auth state)
+        // GET: / (visitors see the welcome page, signed-in users see their own dashboard)
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            if (User.Identity != null && User.Identity.IsAuthenticated)
+            var userId = _userManager.GetUserId(User);
+            if (userId == null)
             {
-                var user = await _userManager.GetUserAsync(User);
-                ViewBag.CurrentUser = user;
+                return View("Welcome");
             }
-            return View();
+
+            if (User.IsInRole("Coordinator") || User.IsInRole("Administrator"))
+            {
+                return View(await _dashboardService.GetForCoordinatorAsync(userId));
+            }
+
+            if (User.IsInRole("Supervisor"))
+            {
+                return View(await _dashboardService.GetForSupervisorAsync(userId));
+            }
+
+            if (User.IsInRole("Student"))
+            {
+                return View(await _dashboardService.GetForStudentAsync(userId));
+            }
+
+            // Evaluators have no work in the app yet.
+            return View(new DashboardViewModel { Title = "Welcome", Subtitle = "You can browse teams, topics and faculty." });
         }
 
         [HttpGet]

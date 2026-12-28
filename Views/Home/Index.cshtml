@@ -1,180 +1,130 @@
-@using Microsoft.AspNetCore.Identity
-@using CPTMS.Models.Entities
-@inject SignInManager<ApplicationUser> SignInManager
-@inject UserManager<ApplicationUser> UserManager
+@model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
-    var currentUser = ViewBag.CurrentUser as ApplicationUser;
 }
 
-<!-- Welcome / Hero Section -->
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden text-white bg-gradient-primary p-4 p-md-5">
-            <div class="row align-items-center">
-                <div class="col-lg-8">
-                    <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill fw-semibold">
-                        <i class="bi bi-rocket-takeoff-fill me-1"></i> Sprint 1 Complete — Teams, Eligibility, Topics &amp; Faculty Live
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">@Model.Title</h2>
+    <p class="text-muted mb-0">@Model.Subtitle</p>
+</div>
+
+@if (Model.NextStep != null)
+{
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="small text-muted">@(Model.NextStep.IsYourTurn ? "Your next step" : "Nothing for you to do right now")</div>
+                <div class="fs-5 fw-semibold">@Model.NextStep.Text</div>
+            </div>
+            <a href="@Model.NextStep.Url" class="btn @(Model.NextStep.IsYourTurn ? "btn-primary" : "btn-outline-primary") rounded-pill px-4">@Model.NextStep.ButtonText</a>
+        </div>
+    </div>
+}
+
+@if (Model.Steps.Any())
+{
+    <h5 class="fw-bold mb-3">Your project</h5>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+        @foreach (var step in Model.Steps)
+        {
+            <div class="col">
+                <a href="@step.Url" class="step-card @(step.IsDone ? "is-done" : step.IsCurrent ? "is-current" : "")">
+                    <span class="fw-semibold d-block">
+                        @if (step.IsDone)
+                        {
+                            <i class="bi bi-check-circle-fill text-success me-1"></i>
+                        }
+                        @step.Title
                     </span>
-                    <h1 class="display-6 fw-bold mb-2">Campus Project & Thesis Management System</h1>
-                    <p class="lead mb-3 text-white-50">
-                        Centralizing academic project governance, team formation, supervisor matching, milestone evaluations, and defense workflows.
-                    </p>
-                    @if (SignInManager.IsSignedIn(User) && currentUser != null)
-                    {
-                        <div class="d-flex align-items-center bg-white bg-opacity-10 p-3 rounded-3 text-white">
-                            <i class="bi bi-person-badge fs-2 me-3 text-warning"></i>
-                            <div>
-                                <div class="fw-bold fs-5">Welcome back, @currentUser.FullName!</div>
-                                <div class="small text-white-50">
-                                    Role: <span class="badge bg-light text-dark fw-bold">@currentUser.UserRole</span> | 
-                                    Department: @currentUser.Department
-                                    @if (!string.IsNullOrEmpty(currentUser.StudentIdNumber))
+                    <span class="small text-muted">@step.Status</span>
+                </a>
+            </div>
+        }
+    </div>
+}
+
+@if (Model.Waiting.Any())
+{
+    <h5 class="fw-bold mb-3">Waiting for you</h5>
+    <div class="row g-3 mb-4">
+        @foreach (var item in Model.Waiting)
+        {
+            <div class="col-md-4">
+                <a href="@item.Url" class="step-card @(item.Count > 0 ? "is-current" : "")">
+                    <span class="fs-3 fw-bold d-block">@item.Count</span>
+                    <span class="text-muted">@item.Title</span>
+                </a>
+            </div>
+        }
+    </div>
+
+    <h5 class="fw-bold mb-3">Projects</h5>
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        @if (!Model.Projects.Any())
+        {
+            <div class="card-body p-4 text-muted">No projects yet. They appear here once a team has a supervisor.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Project</th>
+                            <th>Supervisor</th>
+                            <th>Status</th>
+                            <th>Stages</th>
+                            <th class="text-end pe-4"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var project in Model.Projects)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-semibold">@project.Title</div>
+                                    <div class="small text-muted">@project.TeamName</div>
+                                </td>
+                                <td>@project.SupervisorName</td>
+                                <td>@project.Status</td>
+                                <td class="text-nowrap">
+                                    <span class="badge @project.Progress.SummaryBadgeClass">@project.Progress.Summary</span>
+                                    @if (project.Progress.TotalCount > 0)
                                     {
-                                        <span> | ID: @currentUser.StudentIdNumber</span>
+                                        <span class="small text-muted ms-1">@project.Progress.CompletedCount of @project.Progress.TotalCount done</span>
                                     }
-                                </div>
-                            </div>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="d-flex gap-2 mt-3">
-                            <a asp-controller="Account" asp-action="Login" class="btn btn-warning btn-lg rounded-pill px-4 text-dark fw-semibold shadow-sm">
-                                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal
-                            </a>
-                            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-semibold">
-                                <i class="bi bi-person-plus me-1"></i> Create Account
-                            </a>
-                        </div>
-                    }
-                </div>
-                <div class="col-lg-4 text-center d-none d-lg-block">
-                    <i class="bi bi-diagram-3 display-1 text-white-50"></i>
-                </div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-controller="Milestones" asp-action="Plan" asp-route-id="@project.ProjectId" class="btn btn-sm btn-outline-primary rounded-pill px-3">Open</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
-        </div>
+        }
     </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Recent updates</h5>
+    <a asp-controller="Notifications" asp-action="Index" class="small">See all</a>
 </div>
-
-<!-- Project & Course Meta Cards -->
-<div class="row g-4 mb-4">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-4 h-100 p-4">
-            <div class="d-flex align-items-center mb-3">
-                <div class="icon-circle bg-primary-subtle text-primary me-3">
-                    <i class="bi bi-mortarboard fs-4"></i>
-                </div>
-                <div>
-                    <h6 class="fw-bold mb-0">Course Context</h6>
-                    <small class="text-muted">CSE470: Software Engineering</small>
-                </div>
-            </div>
-            <ul class="list-unstyled small text-secondary mb-0">
-                <li class="mb-2"><i class="bi bi-check2-circle text-primary me-2"></i><strong>Section:</strong> 13</li>
-                <li class="mb-2"><i class="bi bi-person-check text-primary me-2"></i><strong>Faculty:</strong> Mr. Soumya Swagata Biswas [SOSB]</li>
-                <li><i class="bi bi-calendar3 text-primary me-2"></i><strong>Sprint 1:</strong> F1, F2, F3 &amp; F5 Complete</li>
-            </ul>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-4 h-100 p-4">
-            <div class="d-flex align-items-center mb-3">
-                <div class="icon-circle bg-success-subtle text-success me-3">
-                    <i class="bi bi-code-square fs-4"></i>
-                </div>
-                <div>
-                    <h6 class="fw-bold mb-0">MVC Architecture</h6>
-                    <small class="text-muted">Strict Model-View-Controller</small>
-                </div>
-            </div>
-            <ul class="list-unstyled small text-secondary mb-0">
-                <li class="mb-2"><i class="bi bi-layers text-success me-2"></i><strong>Backend:</strong> ASP.NET Core (.NET 8)</li>
-                <li class="mb-2"><i class="bi bi-window-sidebar text-success me-2"></i><strong>Views:</strong> Razor (.cshtml) + Bootstrap 5</li>
-                <li><i class="bi bi-database-check text-success me-2"></i><strong>ORM:</strong> Entity Framework Core (Code-First)</li>
-            </ul>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-4 h-100 p-4">
-            <div class="d-flex align-items-center mb-3">
-                <div class="icon-circle bg-warning-subtle text-dark me-3">
-                    <i class="bi bi-people fs-4"></i>
-                </div>
-                <div>
-                    <h6 class="fw-bold mb-0">Team Contributors</h6>
-                    <small class="text-muted">Development Group</small>
-                </div>
-            </div>
-            <ul class="list-unstyled small text-secondary mb-0">
-                <li class="mb-1"><i class="bi bi-person-fill text-muted me-1"></i><strong>Walid Mahmood</strong> (22201456)</li>
-                <li class="mb-1"><i class="bi bi-person-fill text-muted me-1"></i><strong>Sabab Al Saba</strong> (24101529)</li>
-            </ul>
-        </div>
-    </div>
-</div>
-
-<!-- Architecture & Role Quick-Access Modules -->
-<div class="row g-4">
-    <div class="col-12">
-        <div class="card border-0 shadow-sm rounded-4 p-4">
-            <h5 class="fw-bold text-dark mb-3">
-                <i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>CPTMS Substantive Feature Roadmap (Planned 24 Features)
-            </h5>
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <div class="p-3 bg-light rounded-3 border border-success h-100 d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
-                                <span class="fw-bold text-dark"><i class="bi bi-people-fill text-primary me-2"></i>Teams &amp; Eligibility</span>
-                                <span class="badge bg-success text-nowrap">F1, F5 Live</span>
-                            </div>
-                            <p class="small text-muted mb-3">Team formation, invites, join requests, and CGPA/semester eligibility checks.</p>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <a asp-controller="Teams" asp-action="Index" class="btn btn-sm btn-primary rounded-pill px-3">Teams</a>
-                            <a asp-controller="Eligibility" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3">Eligibility</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="p-3 bg-light rounded-3 border border-success h-100 d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
-                                <span class="fw-bold text-dark"><i class="bi bi-search text-primary me-2"></i>Topics &amp; Faculty</span>
-                                <span class="badge bg-success text-nowrap">F2, F3 Live</span>
-                            </div>
-                            <p class="small text-muted mb-3">Search &amp; filter topics by domain/skills and track faculty supervision capacity.</p>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <a asp-controller="Topics" asp-action="Index" class="btn btn-sm btn-primary rounded-pill px-3">Topics</a>
-                            <a asp-controller="Faculty" asp-action="Availability" class="btn btn-sm btn-outline-primary rounded-pill px-3">Faculty</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="p-3 bg-light rounded-3 border border-success h-100 d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
-                                <span class="fw-bold text-dark"><i class="bi bi-file-earmark-text text-primary me-2"></i>Proposals</span>
-                                <span class="badge bg-success text-nowrap">F7-F10 Live</span>
-                            </div>
-                            <p class="small text-muted mb-3">Write and submit proposals, review them, and see every version.</p>
-                        </div>
-                        <div>
-                            <a asp-controller="Proposals" asp-action="Index" class="btn btn-sm btn-primary rounded-pill px-3">Proposals</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="p-3 bg-light rounded-3 border h-100">
-                        <div class="fw-bold text-dark mb-1"><i class="bi bi-calendar2-check-fill text-primary me-2"></i>Milestones & Rubrics (F12-F20)</div>
-                        <p class="small text-muted mb-0">Deliverable submissions, meeting logs, defense scheduling & scoring.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="card border-0 shadow-sm rounded-4">
+    @if (!Model.Updates.Any())
+    {
+        <div class="card-body p-4 text-muted">No updates yet.</div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush rounded-4">
+            @foreach (var update in Model.Updates)
+            {
+                <li class="list-group-item py-3 px-4 d-flex flex-wrap justify-content-between gap-2">
+                    <span class="text-break">@update.Message</span>
+                    <span class="small text-muted text-nowrap">@update.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</span>
+                </li>
+            }
+        </ul>
+    }
 </div>
