@@ -78,3 +78,28 @@ body {
     overflow-wrap: anywhere;
     max-width: 70ch;
 }
+
+/* Laptop and mid-size screens: a tighter menu so every link and Logout fit on one line */
+@media (min-width: 1200px) and (max-width: 1799.98px) {
+    .navbar .nav-link {
+        font-size: 0.925rem;
+    }
+
+    .navbar .nav-link > .bi:not(.bi-bell) {
+        display: none;
+    }
+
+    .navbar-text strong {
+        max-width: 7rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+/* Small laptops: the role badge is enough to show who is signed in */
+@media (min-width: 1200px) and (max-width: 1365.98px) {
+    .navbar-text strong,
+    .navbar-brand .badge {
+        display: none;
+    }
+}
