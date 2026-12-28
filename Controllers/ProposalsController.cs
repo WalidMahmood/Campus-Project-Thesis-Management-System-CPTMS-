@@ -1,0 +1,277 @@
+using CPTMS.Data;
+using CPTMS.Models.Entities;
+using CPTMS.Models.ViewModels;
+using CPTMS.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace CPTMS.Controllers
+{
+    [Authorize(Roles = "Student,Supervisor,Coordinator,Administrator")]
+    public class ProposalsController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IProposalService _proposalService;
+
+        public ProposalsController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            IProposalService proposalService)
+        {
+            _context = context;
+            _userManager = userManager;
+            _proposalService = proposalService;
+        }
+
+        // GET: /Proposals
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var model = new ProposalListViewModel { IsStudent = User.IsInRole("Student") };
+
+            var query = _context.Proposals
+                .AsNoTracking()
+                .Include(p => p.Project)
+                    .ThenInclude(pr => pr!.Team)
+                .AsQueryable();
+
+            if (model.IsStudent)
+            {
+                model.Team = await GetMyTeamAsync(userId);
+                if (model.Team == null)
+                {
+                    return View(model);
+                }
+
+                var project = await _context.Projects
+                    .AsNoTracking()
+                    .Include(p => p.Supervisor)
+                    .FirstOrDefaultAsync(p => p.TeamId == model.Team.TeamId);
+
+                model.IsLeader = IsTeamLeader(model.Team, userId);
+                model.SupervisorName = project?.Supervisor?.FullName;
+                query = query.Where(p => p.Project!.TeamId == model.Team.TeamId);
+            }
+            else
+            {
+                // Drafts are private to the team.
+                query = query.Where(p => p.DecisionStatus != ProposalStatuses.Draft);
+                if (!IsCoordinator())
+                {
+                    query = query.Where(p => p.Project!.SupervisorId == userId);
+                }
+            }
+
+            model.Proposals = await query
+                .OrderByDescending(p => p.UpdatedAt)
+                .ToListAsync();
+
+            if (model.IsStudent)
+            {
+                model.Latest = model.Proposals.OrderByDescending(p => p.VersionNo).FirstOrDefault();
+            }
+
+            return View(model);
+        }
+
+        // GET: /Proposals/Details/5
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var proposal = await _proposalService.GetProposalAsync(id);
+            if (proposal == null)
+            {
+                return NotFound();
+            }
+
+            if (!_proposalService.CanView(proposal, userId, IsCoordinator()))
+            {
+                return Forbid();
+            }
+
+            var model = new ProposalDetailsViewModel
+            {
+                Proposal = proposal,
+                IsLeader = _proposalService.IsLeader(proposal.Project!, userId)
+            };
+            return View(model);
+        }
+
+        // GET: /Proposals/Create
+        [HttpGet]
+        [Authorize(Roles = "Student")]
+        public async Task<IActionResult> Create()
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var team = await GetMyTeamAsync(userId);
+            if (team == null || !team.IsApproved || !IsTeamLeader(team, userId))
+            {
+                TempData["ErrorMessage"] = "Only the leader of an approved team can write a proposal.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(new ProposalFormViewModel { TeamName = team.Name, ProjectType = team.ProjectType });
+        }
+
+        // POST: /Proposals/Create
+        [HttpPost]
+        [Authorize(Roles = "Student")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(ProposalFormViewModel model)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var team = await GetMyTeamAsync(userId);
+            if (team == null || !IsTeamLeader(team, userId))
+            {
+                return Forbid();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var error = await _proposalService.CreateDraftAsync(team, model);
+                if (error == null)
+                {
+                    TempData["SuccessMessage"] = "Draft saved. Check it, then submit it for review.";
+                    return RedirectToAction(nameof(Details), new { id = model.ProposalId });
+                }
+                ModelState.AddModelError(string.Empty, error);
+            }
+
+            model.TeamName = team.Name;
+            model.ProjectType = team.ProjectType;
+            return View(model);
+        }
+
+        // GET: /Proposals/Edit/5
+        [HttpGet]
+        [Authorize(Roles = "Student")]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var proposal = await _proposalService.GetProposalAsync(id);
+            if (proposal == null)
+            {
+                return NotFound();
+            }
+
+            if (!_proposalService.IsLeader(proposal.Project!, userId))
+            {
+                return Forbid();
+            }
+
+            if (proposal.DecisionStatus != ProposalStatuses.Draft)
+            {
+                TempData["ErrorMessage"] = "Only a draft can be edited.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            return View(BuildForm(proposal));
+        }
+
+        // POST: /Proposals/Edit/5
+        [HttpPost]
+        [Authorize(Roles = "Student")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, ProposalFormViewModel model)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var proposal = await _proposalService.GetProposalAsync(id);
+            if (proposal == null)
+            {
+                return NotFound();
+            }
+
+            if (!_proposalService.IsLeader(proposal.Project!, userId))
+            {
+                return Forbid();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var error = await _proposalService.UpdateDraftAsync(proposal, model);
+                if (error == null)
+                {
+                    TempData["SuccessMessage"] = "Draft updated.";
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+                ModelState.AddModelError(string.Empty, error);
+            }
+
+            model.ProposalId = id;
+            model.TeamName = proposal.Project!.Team!.Name;
+            model.ProjectType = proposal.Project.Type;
+            return View(model);
+        }
+
+        // POST: /Proposals/Submit/5
+        [HttpPost]
+        [Authorize(Roles = "Student")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Submit(int id)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var proposal = await _proposalService.GetProposalAsync(id);
+            if (proposal == null)
+            {
+                return NotFound();
+            }
+
+            if (!_proposalService.IsLeader(proposal.Project!, userId))
+            {
+                return Forbid();
+            }
+
+            var error = await _proposalService.SubmitAsync(proposal, userId);
+            if (error == null)
+            {
+                TempData["SuccessMessage"] = $"Proposal sent to {proposal.Project!.Supervisor!.FullName} for review.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = error;
+            }
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        private bool IsCoordinator()
+        {
+            return User.IsInRole("Coordinator") || User.IsInRole("Administrator");
+        }
+
+        private static bool IsTeamLeader(ProjectTeam team, string userId)
+        {
+            return team.Members.Any(m =>
+                m.StudentId == userId && m.Status == "Accepted" && m.MembershipRole == "Leader");
+        }
+
+        private async Task<ProjectTeam?> GetMyTeamAsync(string userId)
+        {
+            return await _context.ProjectTeams
+                .AsNoTracking()
+                .Include(t => t.Members)
+                .FirstOrDefaultAsync(t => t.Members.Any(m => m.StudentId == userId && m.Status == "Accepted"));
+        }
+
+        private static ProposalFormViewModel BuildForm(Proposal proposal)
+        {
+            return new ProposalFormViewModel
+            {
+                ProposalId = proposal.ProposalId,
+                Title = proposal.Title,
+                Abstract = proposal.Abstract,
+                ProblemStatement = proposal.ProblemStatement,
+                Objectives = proposal.Objectives,
+                Methodology = proposal.Methodology,
+                ExpectedOutcomes = proposal.ExpectedOutcomes,
+                TechnologyStack = proposal.TechnologyStack,
+                TeamName = proposal.Project!.Team!.Name,
+                ProjectType = proposal.Project.Type
+            };
+        }
+    }
+}

@@ -53,6 +53,7 @@ builder.Services.AddScoped<IEligibilityService, EligibilityService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 
 // Proposal services (F7-F10)
+builder.Services.AddScoped<IProposalService, ProposalService>();
 
 // Supervision, milestone and notification services (F4, F12, F14, F16)
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();

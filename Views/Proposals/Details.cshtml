@@ -1,0 +1,69 @@
+@model ProposalDetailsViewModel
+@{
+    ViewData["Title"] = Model.Proposal.Title;
+    var proposal = Model.Proposal;
+    var project = proposal.Project!;
+    var isDraft = proposal.DecisionStatus == ProposalStatuses.Draft;
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="small text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>All proposals</a>
+    <h2 class="fw-bold mt-1 mb-2">@proposal.Title</h2>
+    <partial name="_StatusBadge" model="proposal.DecisionStatus" />
+    <span class="text-muted ms-2">Version @proposal.VersionNo</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <partial name="_ProposalBody" model="proposal" />
+    </div>
+    <div class="col-lg-4">
+        @if (isDraft && Model.IsLeader)
+        {
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold">Ready to submit?</h6>
+                    @if (project.Supervisor == null)
+                    {
+                        <p class="small text-muted">Your team needs a supervisor before you can submit.</p>
+                    }
+                    else
+                    {
+                        <p class="small text-muted">It goes to @project.Supervisor.FullName first. You cannot edit this version afterwards.</p>
+                        <form asp-action="Submit" asp-route-id="@proposal.ProposalId" method="post" class="mb-2">
+                            <button type="submit" class="btn btn-primary rounded-pill w-100">Submit for review</button>
+                        </form>
+                    }
+                    <a asp-action="Edit" asp-route-id="@proposal.ProposalId" class="btn btn-outline-secondary rounded-pill w-100">Edit draft</a>
+                </div>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3">About this proposal</h6>
+                <dl class="small mb-0">
+                    <dt class="text-muted fw-normal">Team</dt>
+                    <dd class="fw-semibold">@project.Team!.Name</dd>
+                    <dt class="text-muted fw-normal">Members</dt>
+                    <dd class="fw-semibold">@(proposal.TeamDetails ?? "Recorded when you submit")</dd>
+                    <dt class="text-muted fw-normal">Type</dt>
+                    <dd class="fw-semibold">@project.Type</dd>
+                    <dt class="text-muted fw-normal">Supervisor</dt>
+                    <dd class="fw-semibold">@(project.Supervisor?.FullName ?? "Not assigned yet")</dd>
+                    <dt class="text-muted fw-normal">Submitted</dt>
+                    <dd class="fw-semibold mb-0">
+                        @if (proposal.SubmittedAt == null)
+                        {
+                            <span>Not yet</span>
+                        }
+                        else
+                        {
+                            <span>@proposal.SubmittedAt.Value.ToLocalTime().ToString("dd MMM yyyy, h:mm tt") by @proposal.SubmittedBy?.FullName</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
