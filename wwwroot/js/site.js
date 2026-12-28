@@ -2,8 +2,8 @@
 // Client-side initialization scripts
 
 document.addEventListener('DOMContentLoaded', function () {
-    // Auto-dismiss alert messages after 5 seconds if present
-    const alertElements = document.querySelectorAll('.alert-dismissible');
+    // Success messages close after 5 seconds. Errors stay until the user closes them.
+    const alertElements = document.querySelectorAll('.alert-success.alert-dismissible');
     alertElements.forEach(alert => {
         setTimeout(() => {
             const bsAlert = new bootstrap.Alert(alert);
