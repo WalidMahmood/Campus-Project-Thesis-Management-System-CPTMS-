@@ -585,6 +585,13 @@ namespace CPTMS.Controllers
                 return NotFound();
             }
 
+            // Accepted members leave through RemoveMember, which also picks a new leader.
+            if (membership.Status != "Invited" && membership.Status != "Requested")
+            {
+                TempData["ErrorMessage"] = "Only a pending invitation or request can be cancelled.";
+                return RedirectToAction(nameof(Details), new { id = membership.TeamId });
+            }
+
             bool isSelfRequest = membership.Status == "Requested" && membership.StudentId == currentUserId;
             bool isLeaderCancelingInvite = membership.Status == "Invited" &&
                 membership.Team.Members.Any(m => m.StudentId == currentUserId && m.Status == "Accepted" && m.MembershipRole == "Leader");
@@ -636,6 +643,12 @@ namespace CPTMS.Controllers
             if (!isCoordinator && !isLeader && !isSelf)
             {
                 return Forbid();
+            }
+
+            if (membership.Status != "Accepted")
+            {
+                TempData["ErrorMessage"] = "This student is not a member of the team.";
+                return RedirectToAction(nameof(Details), new { id = membership.TeamId });
             }
 
             var otherAcceptedMembers = membership.Team.Members
