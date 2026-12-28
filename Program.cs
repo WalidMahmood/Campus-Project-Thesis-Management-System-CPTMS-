@@ -67,6 +67,9 @@ builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IReminderService, ReminderService>();
 
+// Dashboard
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
