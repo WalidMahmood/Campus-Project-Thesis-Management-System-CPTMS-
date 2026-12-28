@@ -45,6 +45,15 @@ namespace CPTMS.Models.Entities
         public const string RevisionRequested = "RevisionRequested";
         public const string Approved = "Approved";
         public const string Rejected = "Rejected";
+
+        // The text shown on pages.
+        public static string GetLabel(string status)
+        {
+            if (status == SupervisorReview) return "With supervisor";
+            if (status == DepartmentReview) return "With department";
+            if (status == RevisionRequested) return "Changes requested";
+            return status;
+        }
     }
 
     public static class ReviewStages

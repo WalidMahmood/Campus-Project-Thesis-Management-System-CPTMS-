@@ -70,7 +70,7 @@ else
                                 <span class="badge @(project.ProjectType == "Thesis" ? "bg-info-subtle text-info-emphasis" : "bg-primary-subtle text-primary-emphasis")">@project.ProjectType</span>
                             </td>
                             <td>
-                                <span class="badge bg-secondary-subtle text-secondary-emphasis">@project.ProjectStatus</span>
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">@ProjectStatuses.GetLabel(project.ProjectStatus)</span>
                             </td>
                             <td class="small">@(project.SupervisorName ?? "Not assigned")</td>
                             <td>

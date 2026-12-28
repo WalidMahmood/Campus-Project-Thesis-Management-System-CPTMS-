@@ -52,7 +52,7 @@ else
                             </td>
                             <td>
                                 <div class="small fw-semibold">@item.ProjectTitle</div>
-                                <span class="badge bg-secondary-subtle text-secondary-emphasis mt-1">@item.ProjectStatus</span>
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis mt-1">@ProjectStatuses.GetLabel(item.ProjectStatus)</span>
                             </td>
                             <td>
                                 @if (item.MemberNames.Any())
