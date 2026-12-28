@@ -72,12 +72,12 @@
                             <span asp-validation-for="MaxSupervisionLoad" class="text-danger small"></span>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label fw-semibold text-secondary">Current Active Load</label>
-                            <input value="@Model.CurrentSupervisionLoad" class="form-control" readonly disabled />
+                            <label for="currentLoad" class="form-label fw-semibold text-secondary">Current Active Load</label>
+                            <input id="currentLoad" value="@Model.CurrentSupervisionLoad" class="form-control" readonly disabled />
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label fw-semibold text-secondary">Approved Ceiling</label>
-                            <input value="@Model.ApprovedCapacityLimit" class="form-control" readonly disabled />
+                            <label for="approvedLimit" class="form-label fw-semibold text-secondary">Approved Ceiling</label>
+                            <input id="approvedLimit" value="@Model.ApprovedCapacityLimit" class="form-control" readonly disabled />
                         </div>
                     </div>
 

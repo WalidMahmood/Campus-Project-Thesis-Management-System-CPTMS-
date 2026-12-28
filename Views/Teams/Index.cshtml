@@ -163,11 +163,11 @@
         <div class="col-md-6">
             <div class="input-group">
                 <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
-                <input type="text" name="search" value="@Model.SearchQuery" class="form-control border-start-0" placeholder="Search teams by name, department, or focus..." />
+                <input type="text" name="search" aria-label="Search teams" value="@Model.SearchQuery" class="form-control border-start-0" placeholder="Search teams by name, department, or focus..." />
             </div>
         </div>
         <div class="col-md-3">
-            <select name="projectType" class="form-select">
+            <select name="projectType" aria-label="Project type" class="form-select">
                 <option value="">All Project Types</option>
                 <option value="Project" selected="@(Model.ProjectTypeFilter == "Project")">Project</option>
                 <option value="Thesis" selected="@(Model.ProjectTypeFilter == "Thesis")">Thesis</option>
