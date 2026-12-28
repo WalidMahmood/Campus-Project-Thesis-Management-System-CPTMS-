@@ -1,6 +1,7 @@
 @model MilestoneFormViewModel
 @{
     string formAction = Model.MilestoneId.HasValue ? "Edit" : "Create";
+    bool isMainStage = Model.MilestoneId.HasValue && ProjectStages.IsMainStage(Model.Title);
     string submitLabel = Model.MilestoneId.HasValue ? "Save changes" : "Add milestone";
 }
 
@@ -20,7 +21,11 @@
 
             <div class="mb-3">
                 <label asp-for="Title" class="form-label fw-semibold text-secondary"></label>
-                <input asp-for="Title" class="form-control" maxlength="150" placeholder="e.g. Database design" />
+                <input asp-for="Title" class="form-control" maxlength="150" placeholder="e.g. Database design" readonly="@isMainStage" />
+                @if (isMainStage)
+                {
+                    <div class="form-text">This is a main stage of every project, so its name cannot change.</div>
+                }
                 <span asp-validation-for="Title" class="text-danger small"></span>
             </div>
 

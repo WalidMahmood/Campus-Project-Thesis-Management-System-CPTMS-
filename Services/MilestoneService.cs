@@ -37,6 +37,11 @@ namespace CPTMS.Services
                 return fieldError;
             }
 
+            if (ProjectStages.IsMainStage(model.Title))
+            {
+                return $"{model.Title.Trim()} is a main stage that every project already has. Choose another title.";
+            }
+
             var dueDate = model.DueDate!.Value.Date;
 
             // Rule 3: a new due date cannot be in the past.
@@ -132,6 +137,16 @@ namespace CPTMS.Services
                 return dependencyError;
             }
 
+            if (ProjectStages.IsMainStage(milestone.Title) && model.Title.Trim() != milestone.Title)
+            {
+                return $"{milestone.Title} is a main stage of every project, so its name cannot change.";
+            }
+
+            if (!ProjectStages.IsMainStage(milestone.Title) && ProjectStages.IsMainStage(model.Title))
+            {
+                return $"{model.Title.Trim()} is a main stage that every project already has. Choose another title.";
+            }
+
             milestone.Title = model.Title.Trim();
             milestone.Description = CleanText(model.Description);
             milestone.ExpectedDeliverable = model.ExpectedDeliverable!.Trim();
@@ -168,7 +183,12 @@ namespace CPTMS.Services
                 return planError;
             }
 
-            // Rule 8: when another milestone depends on this one, name it in the message.
+            if (ProjectStages.IsMainStage(milestone.Title))
+            {
+                return $"{milestone.Title} is a main stage of every project, so it cannot be deleted.";
+            }
+
+            // When another milestone depends on this one, name it in the message.
             var dependents = await _context.Milestones
                 .AsNoTracking()
                 .Where(m => m.ProjectId == milestone.ProjectId &&
