@@ -81,7 +81,7 @@
                                 <div class="fw-semibold">@stage.Title</div>
                                 <div class="text-muted">Due @stage.DueDate.ToString("dd MMM yyyy")</div>
                             </div>
-                            <span class="text-muted">@stage.Status</span>
+                            <span class="text-muted">@MilestoneStatuses.GetLabel(stage.Status)</span>
                         </div>
                     }
                 </div>

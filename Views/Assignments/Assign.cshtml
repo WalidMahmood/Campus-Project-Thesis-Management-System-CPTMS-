@@ -97,7 +97,7 @@ else
                         <div class="small fw-semibold">@Model.ProjectTitle</div>
                         @if (!string.IsNullOrWhiteSpace(Model.ProjectStatus))
                         {
-                            <span class="badge bg-secondary-subtle text-secondary-emphasis mt-1">@Model.ProjectStatus</span>
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis mt-1">@ProjectStatuses.GetLabel(Model.ProjectStatus!)</span>
                         }
                     }
                     else

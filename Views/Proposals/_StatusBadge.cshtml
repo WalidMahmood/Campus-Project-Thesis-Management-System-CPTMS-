@@ -1,22 +1,9 @@
 @model string
-@switch (Model)
-{
-    case ProposalStatuses.SupervisorReview:
-        <span class="badge bg-primary-subtle text-primary-emphasis">With supervisor</span>
-        break;
-    case ProposalStatuses.DepartmentReview:
-        <span class="badge bg-primary-subtle text-primary-emphasis">With department</span>
-        break;
-    case ProposalStatuses.RevisionRequested:
-        <span class="badge bg-warning-subtle text-warning-emphasis">Revision requested</span>
-        break;
-    case ProposalStatuses.Approved:
-        <span class="badge bg-success-subtle text-success-emphasis">Approved</span>
-        break;
-    case ProposalStatuses.Rejected:
-        <span class="badge bg-danger-subtle text-danger-emphasis">Rejected</span>
-        break;
-    default:
-        <span class="badge bg-secondary-subtle text-secondary-emphasis">Draft</span>
-        break;
+@{
+    string color = "secondary";
+    if (Model == ProposalStatuses.SupervisorReview || Model == ProposalStatuses.DepartmentReview) color = "primary";
+    if (Model == ProposalStatuses.RevisionRequested) color = "warning";
+    if (Model == ProposalStatuses.Approved) color = "success";
+    if (Model == ProposalStatuses.Rejected) color = "danger";
 }
+<span class="badge bg-@(color)-subtle text-@(color)-emphasis">@ProposalStatuses.GetLabel(Model)</span>
