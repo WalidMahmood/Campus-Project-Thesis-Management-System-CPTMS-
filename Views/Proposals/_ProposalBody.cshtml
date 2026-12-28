@@ -1,23 +1,12 @@
 @model Proposal
-@{
-    var sections = new (string Heading, string Text)[]
-    {
-        ("Abstract", Model.Abstract),
-        ("Problem statement", Model.ProblemStatement),
-        ("Objectives", Model.Objectives),
-        ("Methodology", Model.Methodology),
-        ("Expected outcomes", Model.ExpectedOutcomes),
-        ("Technology plan", Model.TechnologyStack)
-    };
-}
 
 <div class="card border-0 shadow-sm rounded-4">
     <div class="card-body p-4 p-md-5">
-        @foreach (var item in sections)
+        @foreach (var name in ProposalSections.All.Where(s => s != "Title"))
         {
             <section class="proposal-section">
-                <h5 class="fw-bold">@item.Heading</h5>
-                <p class="mb-0">@item.Text</p>
+                <h5 class="fw-bold">@name</h5>
+                <p class="mb-0">@ProposalSections.GetText(Model, name)</p>
             </section>
         }
     </div>

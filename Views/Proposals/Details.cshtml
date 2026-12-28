@@ -15,6 +15,10 @@
 
 <div class="row g-4">
     <div class="col-lg-8">
+        @if (Model.RevisionNote != null)
+        {
+            <partial name="_RevisionNote" model="Model.RevisionNote" />
+        }
         @if (proposal.Reviews.Any())
         {
             <div class="card border-0 shadow-sm rounded-4 mb-4">
@@ -30,6 +34,17 @@
         @if (Model.CanReview)
         {
             <a asp-controller="ProposalReviews" asp-action="Review" asp-route-id="@proposal.ProposalId" class="btn btn-primary rounded-pill w-100 mb-4">Review this proposal</a>
+        }
+
+        @if (Model.NewerVersionId != null)
+        {
+            <div class="alert alert-light border rounded-3">
+                This is an older version. <a asp-action="Details" asp-route-id="@Model.NewerVersionId">Open the next version</a>
+            </div>
+        }
+        else if (Model.IsLeader && proposal.DecisionStatus == ProposalStatuses.RevisionRequested)
+        {
+            <a asp-action="Revise" asp-route-id="@proposal.ProposalId" class="btn btn-primary rounded-pill w-100 mb-4">Revise proposal</a>
         }
 
         @if (isDraft && Model.IsLeader)

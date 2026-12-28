@@ -2,6 +2,20 @@
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
 
+@if (Model.RevisionRequest != null)
+{
+    <div class="alert alert-warning rounded-3 mb-4">
+        <div class="fw-semibold">@Model.RevisionRequest.Reviewer?.FullName asked you to change: @Model.RevisionRequest.SectionsToChange</div>
+        <div class="review-text mt-1">@Model.RevisionRequest.Feedback</div>
+    </div>
+    <div class="mb-4">
+        <label asp-for="ResponseToFeedback" class="form-label fw-semibold"></label>
+        <div class="form-text mt-0 mb-2">The reviewer reads this first. Answer each point.</div>
+        <textarea asp-for="ResponseToFeedback" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="ResponseToFeedback" class="text-danger small"></span>
+    </div>
+}
+
 <div class="mb-4">
     <label asp-for="Title" class="form-label fw-semibold"></label>
     <input asp-for="Title" class="form-control" />

@@ -8,6 +8,10 @@
             <span class="small text-muted">@review.Stage review &bull; @review.ReviewedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</span>
             <partial name="~/Views/Proposals/_StatusBadge.cshtml" model="review.Decision" />
         </div>
+        @if (review.SectionsToChange != null)
+        {
+            <p class="small mb-1">Sections to change: <span class="fw-semibold">@review.SectionsToChange</span></p>
+        }
         @if (review.Feedback != null)
         {
             <p class="review-text mb-0">@review.Feedback</p>

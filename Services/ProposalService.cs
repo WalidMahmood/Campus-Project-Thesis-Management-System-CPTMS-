@@ -59,6 +59,48 @@ namespace CPTMS.Services
             return isReviewer && proposal.DecisionStatus != ProposalStatuses.Draft;
         }
 
+        public async Task<Proposal?> GetPreviousVersionAsync(Proposal proposal)
+        {
+            return await _context.Proposals
+                .Include(p => p.Reviews)
+                    .ThenInclude(r => r.Reviewer)
+                .FirstOrDefaultAsync(p => p.ProjectId == proposal.ProjectId && p.VersionNo == proposal.VersionNo - 1);
+        }
+
+        public async Task<int?> GetNewerVersionIdAsync(Proposal proposal)
+        {
+            var newer = await _context.Proposals
+                .FirstOrDefaultAsync(p => p.ProjectId == proposal.ProjectId && p.VersionNo == proposal.VersionNo + 1);
+            return newer?.ProposalId;
+        }
+
+        // The review that sent this version back, or null if it was not sent back.
+        public ProposalReview? GetRevisionRequest(Proposal? proposal)
+        {
+            return proposal?.Reviews.FirstOrDefault(r => r.Decision == ProposalStatuses.RevisionRequested);
+        }
+
+        public RevisionNoteViewModel? BuildRevisionNote(Proposal? previous, Proposal current)
+        {
+            var request = GetRevisionRequest(previous);
+            if (previous == null || request == null)
+            {
+                return null;
+            }
+
+            var changed = ProposalSections.GetChanged(previous, current);
+            var requested = (request.SectionsToChange ?? string.Empty)
+                .Split(", ", StringSplitOptions.RemoveEmptyEntries);
+
+            return new RevisionNoteViewModel
+            {
+                PreviousVersionNo = previous.VersionNo,
+                Response = current.ResponseToFeedback ?? string.Empty,
+                Changed = changed,
+                NotChanged = requested.Where(s => !changed.Contains(s)).ToList()
+            };
+        }
+
         public async Task<string?> CreateDraftAsync(ProjectTeam team, ProposalFormViewModel model)
         {
             if (!team.IsApproved)
@@ -103,9 +145,59 @@ namespace CPTMS.Services
                 return "Only a draft can be edited.";
             }
 
+            // A revision must keep its answer to the reviewer.
+            var previous = await GetPreviousVersionAsync(proposal);
+            if (GetRevisionRequest(previous) != null)
+            {
+                if (!HasResponse(model))
+                {
+                    return "Tell the reviewer what you changed (at least 10 characters).";
+                }
+                proposal.ResponseToFeedback = model.ResponseToFeedback!.Trim();
+            }
+
             CopyFormToProposal(model, proposal);
             await _context.SaveChangesAsync();
             return null;
+        }
+
+        // Saves the changes as a new version. The old version and its reviews are not touched.
+        public async Task<string?> CreateRevisionAsync(Proposal oldVersion, ProposalFormViewModel model)
+        {
+            if (oldVersion.DecisionStatus != ProposalStatuses.RevisionRequested)
+            {
+                return "No revision was requested for this version.";
+            }
+
+            if (await GetNewerVersionIdAsync(oldVersion) != null)
+            {
+                return "A newer version already exists.";
+            }
+
+            if (!HasResponse(model))
+            {
+                return "Tell the reviewer what you changed (at least 10 characters).";
+            }
+
+            var newVersion = new Proposal
+            {
+                ProjectId = oldVersion.ProjectId,
+                VersionNo = oldVersion.VersionNo + 1,
+                DecisionStatus = ProposalStatuses.Draft,
+                ResponseToFeedback = model.ResponseToFeedback!.Trim()
+            };
+            CopyFormToProposal(model, newVersion);
+
+            _context.Proposals.Add(newVersion);
+            await _context.SaveChangesAsync();
+
+            model.ProposalId = newVersion.ProposalId;
+            return null;
+        }
+
+        private static bool HasResponse(ProposalFormViewModel model)
+        {
+            return model.ResponseToFeedback != null && model.ResponseToFeedback.Trim().Length >= 10;
         }
 
         public async Task<string?> SubmitAsync(Proposal proposal, string userId)
@@ -133,6 +225,13 @@ namespace CPTMS.Services
             if (!eligibility.IsEligible)
             {
                 return "Your team does not meet the eligibility rules: " + string.Join(" ", eligibility.FailureReasons);
+            }
+
+            // Sending back the same text would waste the reviewer's time.
+            var previous = await GetPreviousVersionAsync(proposal);
+            if (GetRevisionRequest(previous) != null && ProposalSections.GetChanged(previous!, proposal).Count == 0)
+            {
+                return "Nothing has changed since the last version. Edit the draft before you submit.";
             }
 
             // Keep the member list as it was on the day of submission.

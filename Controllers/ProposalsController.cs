@@ -97,11 +97,25 @@ namespace CPTMS.Controllers
                 return Forbid();
             }
 
+            var previous = await _proposalService.GetPreviousVersionAsync(proposal);
+            var newerId = await _proposalService.GetNewerVersionIdAsync(proposal);
+            if (newerId != null)
+            {
+                // Do not link reviewers to a newer version that is still a private draft.
+                var newer = await _proposalService.GetProposalAsync(newerId.Value);
+                if (!_proposalService.CanView(newer!, userId, IsCoordinator()))
+                {
+                    newerId = null;
+                }
+            }
+
             var model = new ProposalDetailsViewModel
             {
                 Proposal = proposal,
                 IsLeader = _proposalService.IsLeader(proposal.Project!, userId),
-                CanReview = _reviewService.GetStageForUser(proposal, userId, IsCoordinator()) != null
+                CanReview = _reviewService.GetStageForUser(proposal, userId, IsCoordinator()) != null,
+                NewerVersionId = newerId,
+                RevisionNote = _proposalService.BuildRevisionNote(previous, proposal)
             };
             return View(model);
         }
@@ -174,7 +188,10 @@ namespace CPTMS.Controllers
                 return RedirectToAction(nameof(Details), new { id });
             }
 
-            return View(BuildForm(proposal));
+            var form = BuildForm(proposal);
+            var previous = await _proposalService.GetPreviousVersionAsync(proposal);
+            form.RevisionRequest = _proposalService.GetRevisionRequest(previous);
+            return View(form);
         }
 
         // POST: /Proposals/Edit/5
@@ -206,9 +223,77 @@ namespace CPTMS.Controllers
                 ModelState.AddModelError(string.Empty, error);
             }
 
+            var previous = await _proposalService.GetPreviousVersionAsync(proposal);
+            model.RevisionRequest = _proposalService.GetRevisionRequest(previous);
             model.ProposalId = id;
             model.TeamName = proposal.Project!.Team!.Name;
             model.ProjectType = proposal.Project.Type;
+            return View(model);
+        }
+
+        // GET: /Proposals/Revise/5
+        [HttpGet]
+        [Authorize(Roles = "Student")]
+        public async Task<IActionResult> Revise(int id)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var proposal = await _proposalService.GetProposalAsync(id);
+            if (proposal == null)
+            {
+                return NotFound();
+            }
+
+            if (!_proposalService.IsLeader(proposal.Project!, userId))
+            {
+                return Forbid();
+            }
+
+            var newerId = await _proposalService.GetNewerVersionIdAsync(proposal);
+            if (proposal.DecisionStatus != ProposalStatuses.RevisionRequested || newerId != null)
+            {
+                TempData["WarningMessage"] = "This version is not waiting for changes.";
+                return RedirectToAction(nameof(Details), new { id = newerId ?? id });
+            }
+
+            var form = BuildForm(proposal);
+            form.ResponseToFeedback = null;
+            form.RevisionRequest = _proposalService.GetRevisionRequest(proposal);
+            return View(form);
+        }
+
+        // POST: /Proposals/Revise/5
+        [HttpPost]
+        [Authorize(Roles = "Student")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Revise(int id, ProposalFormViewModel model)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var proposal = await _proposalService.GetProposalAsync(id);
+            if (proposal == null)
+            {
+                return NotFound();
+            }
+
+            if (!_proposalService.IsLeader(proposal.Project!, userId))
+            {
+                return Forbid();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var error = await _proposalService.CreateRevisionAsync(proposal, model);
+                if (error == null)
+                {
+                    TempData["SuccessMessage"] = "New version saved as a draft. Check it, then submit it for review.";
+                    return RedirectToAction(nameof(Details), new { id = model.ProposalId });
+                }
+                ModelState.AddModelError(string.Empty, error);
+            }
+
+            model.ProposalId = id;
+            model.TeamName = proposal.Project!.Team!.Name;
+            model.ProjectType = proposal.Project.Type;
+            model.RevisionRequest = _proposalService.GetRevisionRequest(proposal);
             return View(model);
         }
 
@@ -273,6 +358,7 @@ namespace CPTMS.Controllers
                 Methodology = proposal.Methodology,
                 ExpectedOutcomes = proposal.ExpectedOutcomes,
                 TechnologyStack = proposal.TechnologyStack,
+                ResponseToFeedback = proposal.ResponseToFeedback,
                 TeamName = proposal.Project!.Team!.Name,
                 ProjectType = proposal.Project.Type
             };

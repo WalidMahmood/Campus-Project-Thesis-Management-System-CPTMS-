@@ -89,7 +89,15 @@ namespace CPTMS.Controllers
                 return RedirectToAction("Details", "Proposals", new { id });
             }
 
-            return View(new ReviewDecisionViewModel { ProposalId = id, Proposal = proposal, Stage = stage });
+            var previous = await _proposalService.GetPreviousVersionAsync(proposal);
+            var model = new ReviewDecisionViewModel
+            {
+                ProposalId = id,
+                Proposal = proposal,
+                Stage = stage,
+                RevisionNote = _proposalService.BuildRevisionNote(previous, proposal)
+            };
+            return View(model);
         }
 
         // POST: /ProposalReviews/Review/5
@@ -118,7 +126,7 @@ namespace CPTMS.Controllers
 
             if (ModelState.IsValid)
             {
-                var error = await _reviewService.DecideAsync(proposal, stage, userId, model.Decision, model.Feedback);
+                var error = await _reviewService.DecideAsync(proposal, stage, userId, model.Decision, model.Feedback, model.Sections);
                 if (error == null)
                 {
                     TempData["SuccessMessage"] = "Your decision was saved and the team was notified.";
@@ -130,6 +138,8 @@ namespace CPTMS.Controllers
             model.ProposalId = id;
             model.Proposal = proposal;
             model.Stage = stage;
+            var previousVersion = await _proposalService.GetPreviousVersionAsync(proposal);
+            model.RevisionNote = _proposalService.BuildRevisionNote(previousVersion, proposal);
             return View(model);
         }
 

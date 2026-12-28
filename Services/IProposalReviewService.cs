@@ -8,6 +8,6 @@ namespace CPTMS.Services
         string? GetStageForUser(Proposal proposal, string userId, bool isCoordinator);
 
         // Returns an error message, or null when the decision was saved.
-        Task<string?> DecideAsync(Proposal proposal, string stage, string reviewerId, string decision, string? feedback);
+        Task<string?> DecideAsync(Proposal proposal, string stage, string reviewerId, string decision, string? feedback, List<string> sections);
     }
 }
