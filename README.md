@@ -1,145 +1,198 @@
-# Campus Project & Thesis Management System (CPTMS)
+<div align="center">
 
-![.NET](https://img.shields.io/badge/.NET-8.0_LTS-512BD4?logo=dotnet)
-![Architecture](https://img.shields.io/badge/Architecture-MVC_(Model--View--Controller)-success)
-![Database](https://img.shields.io/badge/ORM-EF_Core_8-blue)
-![Frontend](https://img.shields.io/badge/UI-Razor_Views_%2B_Bootstrap_5-purple)
-![Course](https://img.shields.io/badge/Course-CSE470:_Software_Engineering-orange)
-![Section](https://img.shields.io/badge/Section-13-informational)
+# 🎓 Campus Project & Thesis Management System
 
-**Campus Project & Thesis Management System (CPTMS)** is an academic workflow management system engineered for university departments. It coordinates the lifecycle of undergraduate final-year projects and theses—from team formation and eligibility checking, topic discovery, and supervisor matching, through milestone deliverable tracking, defense scheduling, and rubric-based evaluations.
+**One place for BRACU CSE projects and theses, from making a team to the final defense.**
+
+![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-ASP.NET_Core_MVC-239120?style=for-the-badge)
+![SQLite](https://img.shields.io/badge/SQLite-EF_Core_8-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+
+![Course](https://img.shields.io/badge/Course-CSE470_Section_13-0b5ed7)
+![Features](https://img.shields.io/badge/Features-12_done-success)
+![Tests](https://img.shields.io/badge/Checks-485_passed-success)
+
+[Features](#-features) • [How it works](#-how-it-works) • [Run it](#-run-it) • [Demo accounts](#-demo-accounts) • [Documents](#-documents)
+
+</div>
 
 ---
 
-## 👥 Course & Team Information
+## 📖 About
 
-* **Course Code & Title:** CSE470: Software Engineering
-* **Section:** 13
-* **Section Faculty:** **Mr. Soumya Swagata Biswas [SOSB]** ([@soumya-swagata](https://github.com/soumya-swagata))
+Students, supervisors and the department coordinator all work on the same project, but often through emails and paper. CPTMS puts that work in one web app:
 
-### Development Team
-| Name | Student ID | GitHub Profile |
+- 👨‍🎓 **Students** make a team, choose supervisors, write a proposal and follow their milestones.
+- 👩‍🏫 **Supervisors** post topics, review proposals and check the progress of their teams.
+- 🏛️ **The coordinator** sets the rules, approves teams, assigns supervisors and gives the final decision on proposals.
+
+Each person sees their own dashboard with the next thing to do.
+
+## 👥 Team
+
+| Name | Student ID | GitHub | Features |
+| :--- | :--- | :--- | :--- |
+| **Walid Mahmood** | 22201456 | [@WalidMahmood](https://github.com/WalidMahmood) | F1, F5, F7, F8, F9, F10 |
+| **Sabab Al Saba** | 24101529 | [@Sabab90](https://github.com/Sabab90) | F2, F3, F4, F12, F14, F16 |
+
+**Course:** CSE470 Software Engineering, Section 13<br>
+**Faculty:** Mr. Soumya Swagata Biswas [SOSB] ([@soumya-swagata](https://github.com/soumya-swagata))
+
+## ✨ Features
+
+### 🤝 Teams and rules
+
+| ID | Feature | What it does |
+| :---: | :--- | :--- |
+| **F1** | Team formation | Create a team, invite members, ask to join, change the leader and get the team approved. A student can be in only one team. |
+| **F5** | Eligibility rules | Checks CGPA, credits, semester, department and team size. The coordinator can edit the rules. |
+
+### 🔎 Topics and supervisors
+
+| ID | Feature | What it does |
+| :---: | :--- | :--- |
+| **F2** | Topic discovery | Supervisors post topics. Everyone can search and filter by domain, skill, type and free slots. |
+| **F3** | Faculty capacity | Shows each supervisor's interests and free slots. Nobody can go above the coordinator's limit. |
+| **F4** | Supervisor assignment | A team ranks up to three supervisors, and the coordinator assigns one with a free slot. |
+
+### 📝 Proposals
+
+| ID | Feature | What it does |
+| :---: | :--- | :--- |
+| **F7** | Proposal submission | Write a proposal, save it as a draft and submit it. Submitted text cannot be edited. |
+| **F8** | Two-step review | The supervisor decides first, then the department. Every decision is saved. |
+| **F9** | Revision | A reviewer marks the sections to change, and the team sends a new version with an answer. |
+| **F10** | Version history | Every version is kept, and two versions can be compared side by side. |
+
+### 📈 Project work
+
+| ID | Feature | What it does |
+| :---: | :--- | :--- |
+| **F12** | Milestones | Creates Pre-Thesis 1, Pre-Thesis 2 and Final Defense after approval. Teams can add their own milestones. |
+| **F14** | Progress and blockers | Shows completed, overdue and blocked work. Teams can report a problem to their supervisor. |
+| **F16** | Notifications | Tells people about decisions, assignments and deadlines inside the app. |
+
+## 🔄 How it works
+
+```mermaid
+flowchart LR
+    A[Make a team] --> B[Coordinator approves]
+    B --> C[Supervisor assigned]
+    C --> D[Write proposal]
+    D --> E{Supervisor decides}
+    E -->|Approve| F{Department decides}
+    E -->|Ask for changes| D
+    F -->|Ask for changes| D
+    F -->|Approve| G[Pre-Thesis 1]
+    G --> H[Pre-Thesis 2]
+    H --> I[Final Defense]
+```
+
+A new version always goes back to the supervisor first. A reviewer can also reject a proposal, and the team can then write a new one.
+
+### 📏 Default rules
+
+These follow the BRACU CSE thesis policy. The coordinator can change them in the app.
+
+| | Thesis | Project |
+| :--- | :---: | :---: |
+| Minimum CGPA | 3.00 | 2.00 |
+| Minimum credits | 75 | 75 |
+| Team size | 1 to 5 | 1 to 5 |
+
+## 🛠️ Built with
+
+| Part | Technology |
+| :--- | :--- |
+| Backend | ASP.NET Core 8 MVC (C#) |
+| Database | SQLite with Entity Framework Core 8 |
+| Login and roles | ASP.NET Core Identity |
+| Pages | Razor views, Bootstrap 5.3, Bootstrap Icons |
+
+## 🚀 Run it
+
+**You need:** the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and an internet connection.
+
+**1. Get the code**
+
+```bash
+git clone https://github.com/WalidMahmood/Campus-Project-Thesis-Management-System-CPTMS-.git
+cd Campus-Project-Thesis-Management-System-CPTMS-
+```
+
+**2. Start the app**
+
+```bash
+dotnet run
+```
+
+**3. Open it**
+
+Go to the address shown in the terminal, usually `http://localhost:5000`.
+
+> [!NOTE]
+> The database and demo accounts are created on the first run. If you have a `cptms.db` file from an older version, delete it first.
+
+## 🔑 Demo accounts
+
+| Role | Email | Password |
 | :--- | :--- | :--- |
-| **Walid Mahmood** | 22201456 | [@WalidMahmood](https://github.com/WalidMahmood) |
-| **Sabab Al Saba** | 24101529 | [@Sabab90](https://github.com/Sabab90) |
+| 🏛️ Coordinator | `coordinator@cptms.edu` | `Admin@123456` |
+| 👩‍🏫 Supervisor | `supervisor@cptms.edu` | `Supervisor@123456` |
+| 👩‍🏫 Supervisor | `supervisor2@cptms.edu` | `Supervisor@123456` |
+| 👨‍🎓 Student | `student@cptms.edu` | `Student@123456` |
+| 👨‍🎓 Student | `student2@cptms.edu` | `Student@123456` |
+| 👨‍🎓 Student | `student3@cptms.edu` | `Student@123456` |
+| 🚫 Student who does not meet the rules | `ineligible@cptms.edu` | `Student@123456` |
 
----
+## 📁 Folder structure
 
-## 🏛️ System Architecture & MVC Structure
-
-The system strictly adheres to the **Model-View-Controller (MVC)** architectural pattern as mandated by the course guidelines (No Python backend frameworks, no MERN stack).
-
-In this unified ASP.NET Core MVC architecture:
-* **Models (`/Models`)**: Represent application domain data, business logic, and database schemas via Entity Framework Core Code-First.
-* **Views (`/Views`)**: Server-side Razor templates (`.cshtml`) paired with Bootstrap 5 and modern CSS for user presentation and interactions.
-* **Controllers (`/Controllers`)**: Coordinate incoming HTTP requests, model validations, role-based authorization, and response view routing.
+The project follows the Model-View-Controller (MVC) pattern.
 
 ```
 CPTMS/
-│
-├── Controllers/                 # CONTROLLER LAYER
-│   ├── AccountController.cs    # Authentication (Login, Logout, Register, Access Control)
-│   └── HomeController.cs       # Primary dashboard and navigation coordinator
-│
-├── Models/                      # MODEL LAYER
-│   ├── Entities/               # Domain Entities & EF Core schemas
-│   │   ├── ApplicationUser.cs  # Extended user identity (Student, Supervisor, Coordinator)
-│   │   ├── ProjectTeam.cs      # Team entity & TeamMembership
-│   │   └── Project.cs          # Project, Proposal, and Milestone entities
-│   │
-│   └── ViewModels/             # Strongly typed presentation models
-│       ├── LoginViewModel.cs   # Login input validation & data annotations
-│       └── RegisterViewModel.cs# Registration validation & role selection
-│
-├── Views/                       # VIEW LAYER (Server-Side Razor Templates)
-│   ├── Account/
-│   │   ├── Login.cshtml        # Responsive authentication interface
-│   │   ├── Register.cshtml     # Institutional account registration
-│   │   └── AccessDenied.cshtml # Unauthorized role error view
-│   ├── Home/
-│   │   ├── Index.cshtml        # Primary dashboard with role overview
-│   │   └── Privacy.cshtml      # Architectural compliance & system info
-│   └── Shared/
-│       ├── _Layout.cshtml      # Global master layout with Bootstrap 5
-│       ├── _LoginPartial.cshtml# Header authentication state & logout button
-│       └── _ValidationScriptsPartial.cshtml
-│
-├── Data/                        # DATA ACCESS LAYER
-│   └── ApplicationDbContext.cs # EF Core DbContext, relationships & automatic role seeding
-│
-├── docs/                        # SPECIFICATIONS
-│   └── CPTMS_SRS_Draft.docx.pdf # Project Requirements Specification (SRS)
-│
-├── wwwroot/                     # STATIC ASSETS
-│   ├── css/site.css            # Custom styling & responsive layouts
-│   └── js/site.js              # Client-side scripts & notification handlers
-│
-├── Program.cs                   # Application startup, DI container, routing & middleware
-├── appsettings.json             # Configuration & database connection strings
-└── CPTMS.csproj                 # .NET 8.0 SDK project definition
+├── Controllers/       Handle requests and check who is allowed
+├── Models/
+│   ├── Entities/      Database tables
+│   └── ViewModels/    Data for each page and form
+├── Views/             Razor pages, one folder per controller
+├── Services/          Rules and saving
+├── ViewComponents/    The notification bell
+├── Data/              Database setup, demo data and the BRACU faculty list
+├── wwwroot/           CSS and JavaScript
+├── docs/              SRS
+└── Program.cs         Startup and settings
 ```
 
----
+<details>
+<summary><b>Where is the code for each feature?</b></summary>
 
-## 🚀 Getting Started
+| ID | Controller | Service |
+| :---: | :--- | :--- |
+| F1 | `TeamsController` | `EligibilityService` |
+| F2 | `TopicsController` | |
+| F3 | `FacultyController` | |
+| F4 | `AssignmentsController` | `AssignmentService` |
+| F5 | `EligibilityController` | `EligibilityService` |
+| F7 | `ProposalsController` | `ProposalService` |
+| F8 | `ProposalReviewsController` | `ProposalReviewService` |
+| F9 | `ProposalReviewsController`, `ProposalsController` | `ProposalReviewService`, `ProposalService` |
+| F10 | `ProposalsController` | `ProposalService` |
+| F12 | `MilestonesController` | `MilestoneService` |
+| F14 | `ProgressController` | `ProgressService` |
+| F16 | `NotificationsController` | `NotificationService`, `ReminderService` |
 
-### Prerequisites
-* [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-* Microsoft SQL Server / LocalDB (or SQLite out-of-the-box fallback)
-* Modern web browser
+</details>
 
-### Running Locally
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/WalidMahmood/Campus-Project-Thesis-Management-System-CPTMS-.git
-   cd Campus-Project-Thesis-Management-System-CPTMS-
-   ```
+## ✅ Testing
 
-2. **Restore dependencies:**
-   ```bash
-   dotnet restore
-   ```
+All 12 features were tested with 485 automated checks, including wrong input, access control and double clicks. Testing found 19 bugs, and all of them are fixed. The [QA test report](QA_Test_Report.pdf) has the test cases, bugs and known limits.
 
-3. **Run the application:**
-   ```bash
-   dotnet run
-   ```
+## 📄 Documents
 
-4. **Access the application:**
-   Open your browser and navigate to:
-   ```
-   https://localhost:5001 or http://localhost:5000
-   ```
-   *(The database and demo accounts are automatically initialized and seeded on first startup).*
-
----
-
-## 🔑 Demo Accounts for Evaluation
-
-The login interface includes role-based accounts for testing:
-
-| Role | Email | Password | Access / Purpose |
-| :--- | :--- | :--- | :--- |
-| **Department Coordinator** | `coordinator@cptms.edu` | `Admin@123456` | Faculty administrator (eligibility rules, team approval, defense scheduling) |
-| **Faculty Supervisor (1)** | `supervisor@cptms.edu` | `Supervisor@123456` | Thesis supervisor (topics, supervision capacity, proposal review) |
-| **Faculty Supervisor (2)** | `supervisor2@cptms.edu` | `Supervisor@123456` | Second seeded faculty supervisor |
-| **Student (Eligible 1)** | `student@cptms.edu` | `Student@123456` | Walid Mahmood (Sem 10, CGPA 3.85, 110 credits) |
-| **Student (Eligible 2)** | `student2@cptms.edu` | `Student@123456` | Sabab Al Saba (Sem 9, CGPA 3.70, 98 credits) |
-| **Student (Eligible 3)** | `student3@cptms.edu` | `Student@123456` | Demo Student Three (Sem 11, CGPA 3.55, 118 credits) |
-| **Student (Ineligible Test)** | `ineligible@cptms.edu` | `Student@123456` | Test account (Sem 5, CGPA 2.20, 54 credits) for verifying F5 rejection rules |
-
----
-
-## 📋 Sprint Progress
-
-### Sprint 0 — Architecture & Setup (Completed)
-* [x] **Framework Setup & Architecture:** Finalized technology stack (**ASP.NET Core MVC .NET 8 + EF Core 8 + Razor Views + Bootstrap 5**) ensuring complete compliance with course rules (No Python backend, No MERN stack).
-* [x] **Repository & MVC Structure:** Created standard MVC project structure with clear separation across `Models/`, `Views/`, `Controllers/`, `Services/`, and `Data/`.
-* [x] **Authentication Baseline:** Developed Login, Logout (POST + CSRF protected), and Registration interface with role-based access control.
-* [x] **SRS Documentation & Version Control:** Structured SRS in `docs/` with multi-branch Git workflow.
-
-### Sprint 1 — Core Foundation & Discovery (Completed)
-* [x] **F5 — Eligibility Rules & Validation Engine** (`EligibilityController`, `IEligibilityService`, `EligibilityRule`): Configurable rules for team-size range, department, semester, CGPA, completed credits, and project type.
-* [x] **F1 — Team Formation & Membership Management** (`TeamsController`, `ProjectTeam`, `TeamMembership`): Team creation, teammate invitations, join requests, accept/reject/cancel, leadership transfer, coordinator approval/lock, and real-time `F5` eligibility enforcement.
-* [x] **F2 — Topic Discovery** (`TopicsController`, `Topic`): Keyword search across title/description/skills, domain/skill/project-type/availability filters, faculty CRUD with ownership enforcement.
-* [x] **F3 — Faculty Supervision Capacity & Interests** (`FacultyController`, `FacultyProfile`): Supervisor capacity/interest management, server-side rejection of capacity exceeding Coordinator-approved limits, and Coordinator ceiling controls.
+| Document | About |
+| :--- | :--- |
+| 📘 [SRS](docs/CPTMS_SRS_Draft.pdf) | Requirements, design and scope |
+| 🧪 [QA test report](QA_Test_Report.pdf) | Test cases, bugs and load test |
+| 👥 [Contribution sheet](CPTMS_Contribution_Sheet.xlsx) | Who built which feature |
