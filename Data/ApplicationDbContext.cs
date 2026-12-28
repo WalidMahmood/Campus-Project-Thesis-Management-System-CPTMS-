@@ -272,19 +272,21 @@ namespace CPTMS.Data
             }, "Supervisor@123456", "Supervisor");
 
             // Seed Default Eligibility Rules (F5)
+            // Based on the BRACU CSE undergraduate thesis policy v3.0 (March 2025).
+            // The policy gives no minimum semester, so MinSemester is 1.
             var seedContext = serviceProvider.GetRequiredService<ApplicationDbContext>();
             if (!await seedContext.EligibilityRules.AnyAsync())
             {
                 seedContext.EligibilityRules.AddRange(
                     new EligibilityRule
                     {
-                        Name = "CSE Course Project Standard Eligibility",
+                        Name = "CSE Final Year Project Eligibility",
                         ProjectType = "Project",
                         Department = "Computer Science and Engineering",
-                        MinTeamSize = 2,
-                        MaxTeamSize = 4,
-                        MinSemester = 7,
-                        MinCgpa = 2.50,
+                        MinTeamSize = 1,
+                        MaxTeamSize = 5,
+                        MinSemester = 1,
+                        MinCgpa = 2.00,
                         MinCompletedCredits = 75,
                         RequireSameDepartment = true,
                         IsActive = true,
@@ -296,10 +298,10 @@ namespace CPTMS.Data
                         ProjectType = "Thesis",
                         Department = "Computer Science and Engineering",
                         MinTeamSize = 1,
-                        MaxTeamSize = 4,
-                        MinSemester = 9,
+                        MaxTeamSize = 5,
+                        MinSemester = 1,
                         MinCgpa = 3.00,
-                        MinCompletedCredits = 95,
+                        MinCompletedCredits = 75,
                         RequireSameDepartment = true,
                         IsActive = true,
                         UpdatedAt = DateTime.UtcNow

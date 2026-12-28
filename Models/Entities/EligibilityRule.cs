@@ -24,19 +24,19 @@ namespace CPTMS.Models.Entities
 
         [Range(1, 10)]
         [Display(Name = "Minimum Team Size")]
-        public int MinTeamSize { get; set; } = 2;
+        public int MinTeamSize { get; set; } = 1;
 
         [Range(1, 10)]
         [Display(Name = "Maximum Team Size")]
-        public int MaxTeamSize { get; set; } = 4;
+        public int MaxTeamSize { get; set; } = 5;
 
         [Range(1, 16)]
         [Display(Name = "Minimum Semester")]
-        public int MinSemester { get; set; } = 7;
+        public int MinSemester { get; set; } = 1;
 
         [Range(0.0, 4.0)]
         [Display(Name = "Minimum CGPA")]
-        public double MinCgpa { get; set; } = 2.50;
+        public double MinCgpa { get; set; } = 2.00;
 
         [Range(0, 200)]
         [Display(Name = "Minimum Completed Credits")]

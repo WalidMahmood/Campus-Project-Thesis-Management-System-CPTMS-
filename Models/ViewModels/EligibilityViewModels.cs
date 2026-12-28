@@ -20,7 +20,7 @@ namespace CPTMS.Models.ViewModels
         public string RuleName { get; set; } = "No Active Rule";
         public int? RuleId { get; set; }
         public int MinTeamSize { get; set; } = 1;
-        public int MaxTeamSize { get; set; } = 4;
+        public int MaxTeamSize { get; set; } = 5;
         public List<EligibilityCriterionResult> Criteria { get; set; } = new();
         public List<string> FailureReasons => Criteria
             .Where(c => !c.Passed)
@@ -50,19 +50,19 @@ namespace CPTMS.Models.ViewModels
 
         [Range(1, 10, ErrorMessage = "Minimum team size must be between 1 and 10.")]
         [Display(Name = "Minimum Team Size")]
-        public int MinTeamSize { get; set; } = 2;
+        public int MinTeamSize { get; set; } = 1;
 
         [Range(1, 10, ErrorMessage = "Maximum team size must be between 1 and 10.")]
         [Display(Name = "Maximum Team Size")]
-        public int MaxTeamSize { get; set; } = 4;
+        public int MaxTeamSize { get; set; } = 5;
 
         [Range(1, 16, ErrorMessage = "Minimum semester must be between 1 and 16.")]
         [Display(Name = "Minimum Semester")]
-        public int MinSemester { get; set; } = 7;
+        public int MinSemester { get; set; } = 1;
 
         [Range(0.0, 4.0, ErrorMessage = "Minimum CGPA must be between 0.00 and 4.00.")]
         [Display(Name = "Minimum CGPA")]
-        public double MinCgpa { get; set; } = 2.50;
+        public double MinCgpa { get; set; } = 2.00;
 
         [Range(0, 200, ErrorMessage = "Minimum completed credits must be between 0 and 200.")]
         [Display(Name = "Minimum Completed Credits")]
