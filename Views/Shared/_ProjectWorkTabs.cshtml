@@ -1,0 +1,19 @@
+@model int?
+@{
+    // The same three tabs on every Project Work page. The model is the open project's id, if there is one.
+    string page = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string supervisorTab = "Supervisor";
+    if (User.IsInRole("Supervisor")) supervisorTab = "My teams";
+    if (User.IsInRole("Coordinator") || User.IsInRole("Administrator")) supervisorTab = "Assign supervisors";
+}
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link @(page == "Assignments" ? "active" : "")" asp-controller="Assignments" asp-action="Index" asp-route-id="">@supervisorTab</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(page == "Milestones" ? "active" : "")" asp-controller="Milestones" asp-action="@(Model == null ? "Index" : "Plan")" asp-route-id="@Model">Milestones</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(page == "Progress" ? "active" : "")" asp-controller="Progress" asp-action="@(Model == null ? "Index" : "Details")" asp-route-id="@Model">Progress</a>
+    </li>
+</ul>

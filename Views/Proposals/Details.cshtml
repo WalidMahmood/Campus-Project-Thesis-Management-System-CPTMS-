@@ -102,6 +102,7 @@ else if (proposal.DecisionStatus != ProposalStatuses.Rejected)
                             <span class="text-muted">@MilestoneStatuses.GetLabel(stage.Status)</span>
                         </div>
                     }
+                    <a asp-controller="Milestones" asp-action="Plan" asp-route-id="@project.ProjectId" class="btn btn-sm btn-outline-primary rounded-pill px-3 mt-2">Open milestones</a>
                 </div>
             </div>
         }
