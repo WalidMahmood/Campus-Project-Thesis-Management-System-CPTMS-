@@ -38,7 +38,8 @@ namespace CPTMS.Controllers
                 .AsNoTracking()
                 .Include(t => t.Members)
                     .ThenInclude(m => m.Student)
-                .AsQueryable();
+                // A team that everyone has left is not shown.
+                .Where(t => t.Members.Any(m => m.Status == "Accepted"));
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -58,10 +59,17 @@ namespace CPTMS.Controllers
                 .OrderByDescending(t => t.CreatedAt)
                 .ToListAsync();
 
+            // Many teams share the same rule, so each rule is loaded only once.
+            var rules = new Dictionary<string, EligibilityRule?>();
             var summaries = new List<TeamSummaryViewModel>();
             foreach (var team in teams)
             {
-                var rule = await _eligibilityService.GetActiveRuleAsync(team.ProjectType, team.Department);
+                string ruleKey = $"{team.ProjectType}|{team.Department}";
+                if (!rules.ContainsKey(ruleKey))
+                {
+                    rules[ruleKey] = await _eligibilityService.GetActiveRuleAsync(team.ProjectType, team.Department);
+                }
+                var rule = rules[ruleKey];
                 var accepted = team.Members.Where(m => m.Status == "Accepted").ToList();
                 var leader = accepted.FirstOrDefault(m => m.MembershipRole == "Leader")?.Student?.FullName ?? "Unassigned";
 
@@ -471,8 +479,14 @@ namespace CPTMS.Controllers
         [HttpPost]
         [Authorize(Roles = "Student")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RespondToInvite(int membershipId, string decision)
+        public async Task<IActionResult> RespondToInvite(int membershipId, string? decision)
         {
+            if (decision != "accept" && decision != "reject")
+            {
+                TempData["ErrorMessage"] = "Choose accept or reject.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var currentUserId = _userManager.GetUserId(User);
             var membership = await _context.TeamMemberships
                 .Include(m => m.Team)
@@ -519,8 +533,14 @@ namespace CPTMS.Controllers
         [HttpPost]
         [Authorize(Roles = "Student,Coordinator,Administrator")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RespondToRequest(int membershipId, string decision)
+        public async Task<IActionResult> RespondToRequest(int membershipId, string? decision)
         {
+            if (decision != "accept" && decision != "reject")
+            {
+                TempData["ErrorMessage"] = "Choose accept or reject.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var currentUserId = _userManager.GetUserId(User);
             var membership = await _context.TeamMemberships
                 .Include(m => m.Team)
@@ -585,6 +605,13 @@ namespace CPTMS.Controllers
                 return NotFound();
             }
 
+            // Accepted members leave through RemoveMember, which also picks a new leader.
+            if (membership.Status != "Invited" && membership.Status != "Requested")
+            {
+                TempData["ErrorMessage"] = "Only a pending invitation or request can be cancelled.";
+                return RedirectToAction(nameof(Details), new { id = membership.TeamId });
+            }
+
             bool isSelfRequest = membership.Status == "Requested" && membership.StudentId == currentUserId;
             bool isLeaderCancelingInvite = membership.Status == "Invited" &&
                 membership.Team.Members.Any(m => m.StudentId == currentUserId && m.Status == "Accepted" && m.MembershipRole == "Leader");
@@ -636,6 +663,12 @@ namespace CPTMS.Controllers
             if (!isCoordinator && !isLeader && !isSelf)
             {
                 return Forbid();
+            }
+
+            if (membership.Status != "Accepted")
+            {
+                TempData["ErrorMessage"] = "This student is not a member of the team.";
+                return RedirectToAction(nameof(Details), new { id = membership.TeamId });
             }
 
             var otherAcceptedMembers = membership.Team.Members
