@@ -21,7 +21,7 @@
 
 @if (Model.IsStudent && Model.CurrentUser != null)
 {
-    <!-- Student Personal Academic Summary & Live Eligibility Cards -->
+    <!-- The student's own eligibility -->
     <div class="card border-0 shadow-sm rounded-4 mb-4 p-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
             <div>
@@ -100,7 +100,7 @@
     </div>
 }
 
-<!-- Configured Department Rules Table -->
+<!-- Department rules -->
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
     <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
         <h5 class="fw-bold mb-0"><i class="bi bi-sliders text-primary me-2"></i>Configured Department Eligibility Rules</h5>
@@ -146,7 +146,7 @@
                                 </span>
                             </td>
                             <td class="small">@rule.Department</td>
-                            <td><span class="badge bg-light text-dark border">@rule.MinTeamSize – @rule.MaxTeamSize</span></td>
+                            <td><span class="badge bg-light text-dark border">@rule.MinTeamSize - @rule.MaxTeamSize</span></td>
                             <td>@(rule.MinSemester > 1 ? $"Sem {rule.MinSemester}+" : "Any")</td>
                             <td>@rule.MinCgpa.ToString("F2")</td>
                             <td>@rule.MinCompletedCredits cr</td>

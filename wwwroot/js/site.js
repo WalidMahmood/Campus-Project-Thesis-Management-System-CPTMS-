@@ -1,5 +1,4 @@
 // CPTMS - Campus Project & Thesis Management System
-// Client-side initialization scripts
 
 document.addEventListener('DOMContentLoaded', function () {
     // Success messages close after 5 seconds. Errors stay until the user closes them.

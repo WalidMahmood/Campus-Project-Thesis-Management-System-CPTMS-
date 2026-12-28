@@ -174,7 +174,7 @@ namespace CPTMS.Data
                 }
             }
 
-            // Seed Demo Coordinator (Faculty Admin)
+            // Demo Coordinator (Faculty Admin)
             await SeedUserAsync(new ApplicationUser
             {
                 UserName = "coordinator@cptms.edu",
@@ -186,7 +186,7 @@ namespace CPTMS.Data
                 EmailConfirmed = true
             }, "Admin@123456", "Coordinator");
 
-            // Seed Demo Students
+            // Demo Students
             await SeedUserAsync(new ApplicationUser
             {
                 UserName = "student@cptms.edu",
@@ -229,7 +229,7 @@ namespace CPTMS.Data
                 EmailConfirmed = true
             }, "Student@123456", "Student");
 
-            // Seed Demo Ineligible Student (useful for testing F5 eligibility rejections)
+            // Demo student who does not pass the eligibility rules
             await SeedUserAsync(new ApplicationUser
             {
                 UserName = "ineligible@cptms.edu",
@@ -244,7 +244,7 @@ namespace CPTMS.Data
                 EmailConfirmed = true
             }, "Student@123456", "Student");
 
-            // Seed Demo Supervisors
+            // Demo Supervisors
             await SeedUserAsync(new ApplicationUser
             {
                 UserName = "supervisor@cptms.edu",
@@ -271,7 +271,7 @@ namespace CPTMS.Data
                 EmailConfirmed = true
             }, "Supervisor@123456", "Supervisor");
 
-            // Seed Default Eligibility Rules (F5)
+            // Default eligibility rules
             // Based on the BRACU CSE undergraduate thesis policy v3.0 (March 2025).
             // The policy gives no minimum semester, so MinSemester is 1.
             var seedContext = serviceProvider.GetRequiredService<ApplicationDbContext>();
@@ -310,7 +310,7 @@ namespace CPTMS.Data
                 await seedContext.SaveChangesAsync();
             }
 
-            // Seed Sample Topics (F2 - Topic Discovery)
+            // Sample topics
             if (!await seedContext.Topics.AnyAsync())
             {
                 var supervisor1 = await userManager.FindByEmailAsync("supervisor@cptms.edu");
@@ -396,7 +396,7 @@ namespace CPTMS.Data
                 }
             }
 
-            // Seed Faculty Profiles (F3 - Faculty Supervision Capacity & Interests)
+            // Faculty profiles
             if (!await seedContext.FacultyProfiles.AnyAsync())
             {
                 async Task SeedFacultyProfileAsync(string email, int declaredLoad, int approvedLimit, int currentLoad, string eligibility)
@@ -428,7 +428,7 @@ namespace CPTMS.Data
                 await seedContext.SaveChangesAsync();
             }
 
-            // Seed teams at three workflow stages so each Sprint 2 feature can be tested on its own.
+            // Demo teams at three different stages, so every page has something to show.
             // The current loads seeded above match the two assignments created here.
             if (!await seedContext.ProjectTeams.AnyAsync())
             {
@@ -501,18 +501,18 @@ namespace CPTMS.Data
                     await seedContext.SaveChangesAsync();
                 }
 
-                // Approved team that still needs a supervisor (F4)
+                // Approved team that still needs a supervisor
                 await SeedTeamAsync("Demo Team Unassigned",
                     ("demo1@cptms.edu", "Demo Leader One", "20000011"),
                     ("demo2@cptms.edu", "Demo Member Two", "20000012"));
 
-                // Supervisor assigned, proposal not written yet (F7 to F10)
+                // Supervisor assigned, proposal not written yet
                 var draftTeam = await SeedTeamAsync("Demo Team Draft",
                     ("demo3@cptms.edu", "Demo Leader Three", "20000013"),
                     ("demo4@cptms.edu", "Demo Member Four", "20000014"));
                 await SeedProjectAsync(draftTeam, "Smart Campus Navigation", ProjectStatuses.Draft, firstSupervisor);
 
-                // Proposal approved, ready for a milestone plan (F12, F14)
+                // Proposal approved, stages ready to start
                 var approvedTeam = await SeedTeamAsync("Demo Team Approved",
                     ("demo5@cptms.edu", "Demo Leader Five", "20000015"),
                     ("demo6@cptms.edu", "Demo Member Six", "20000016"));
