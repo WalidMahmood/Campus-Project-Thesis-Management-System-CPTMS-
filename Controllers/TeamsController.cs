@@ -471,8 +471,14 @@ namespace CPTMS.Controllers
         [HttpPost]
         [Authorize(Roles = "Student")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RespondToInvite(int membershipId, string decision)
+        public async Task<IActionResult> RespondToInvite(int membershipId, string? decision)
         {
+            if (decision != "accept" && decision != "reject")
+            {
+                TempData["ErrorMessage"] = "Choose accept or reject.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var currentUserId = _userManager.GetUserId(User);
             var membership = await _context.TeamMemberships
                 .Include(m => m.Team)
@@ -519,8 +525,14 @@ namespace CPTMS.Controllers
         [HttpPost]
         [Authorize(Roles = "Student,Coordinator,Administrator")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RespondToRequest(int membershipId, string decision)
+        public async Task<IActionResult> RespondToRequest(int membershipId, string? decision)
         {
+            if (decision != "accept" && decision != "reject")
+            {
+                TempData["ErrorMessage"] = "Choose accept or reject.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var currentUserId = _userManager.GetUserId(User);
             var membership = await _context.TeamMemberships
                 .Include(m => m.Team)
