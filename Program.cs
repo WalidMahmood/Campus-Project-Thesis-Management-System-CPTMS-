@@ -57,7 +57,11 @@ builder.Services.AddScoped<IProposalService, ProposalService>();
 builder.Services.AddScoped<IProposalReviewService, ProposalReviewService>();
 
 // Supervision, milestone and notification services (F4, F12, F14, F16)
-builder.Services.AddScoped<INotificationService, LoggingNotificationService>();
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();
+builder.Services.AddScoped<IMilestoneService, MilestoneService>();
+builder.Services.AddScoped<IProgressService, ProgressService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IReminderService, ReminderService>();
 
 builder.Services.AddControllersWithViews();
 
@@ -96,6 +100,7 @@ using (var scope = app.Services.CreateScope())
         var context = services.GetRequiredService<ApplicationDbContext>();
         context.Database.EnsureCreated();
         await ApplicationDbContext.SeedRolesAndAdminAsync(services);
+        await services.GetRequiredService<IReminderService>().SendDueRemindersAsync(DateTime.Today);
     }
     catch (Exception ex)
     {

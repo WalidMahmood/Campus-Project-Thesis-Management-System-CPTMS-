@@ -1,0 +1,138 @@
+@model ProgressIndexViewModel
+@{
+    ViewData["Title"] = "Progress";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold text-primary mb-1">
+            <i class="bi bi-graph-up-arrow me-2"></i>Progress
+        </h2>
+        <p class="text-muted mb-0">Track completion, overdue work and blockers across milestone plans.</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.StudentMessage))
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body text-center py-5">
+            <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3">
+                <i class="bi bi-graph-up-arrow fs-4"></i>
+            </div>
+            <h5 class="fw-bold mb-2">No progress to show yet</h5>
+            <p class="text-muted mb-3 mx-auto" style="max-width: 560px;">@Model.StudentMessage</p>
+            <a asp-controller="Teams" asp-action="Index" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-people me-1"></i> Go to Teams
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    @if (Model.CanFilter)
+    {
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 px-4">
+                <form asp-action="Index" method="get" class="row g-2 align-items-end">
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <label for="summaryFilter" class="form-label small fw-semibold mb-1">Filter by summary</label>
+                        <select id="summaryFilter" name="summary" class="form-select">
+                            <option value="">All summaries</option>
+                            @foreach (var option in ProgressSummaries.All)
+                            {
+                                <option value="@option" selected="@(Model.SelectedSummary == option ? "selected" : null)">@option</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-auto">
+                        <button type="submit" class="btn btn-outline-primary rounded-pill px-4 w-100">
+                            <i class="bi bi-funnel me-1"></i>Apply filter
+                        </button>
+                    </div>
+                </form>
+                <div class="small text-muted mt-2">Projects are listed worst first: At risk, Blocked, No plan yet, On track, Complete.</div>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Projects.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body text-center py-5">
+                <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3">
+                    <i class="bi bi-graph-up-arrow fs-4"></i>
+                </div>
+                <h5 class="fw-bold mb-2">No projects to show</h5>
+                <p class="text-muted mb-0">
+                    @(string.IsNullOrWhiteSpace(Model.SelectedSummary)
+                        ? "Approved, in-progress and completed projects will appear here."
+                        : $"No project currently has the summary \"{Model.SelectedSummary}\".")
+                </p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white py-3 px-4 border-bottom">
+            <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-folder2-open me-2"></i>Project Progress</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Project</th>
+                        <th>Team</th>
+                        <th>Project status</th>
+                        <th>Summary</th>
+                        <th>Completion</th>
+                        <th>Overdue / Blocked</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Projects)
+                    {
+                        var progress = row.Progress;
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-semibold text-dark">@row.ProjectTitle</div>
+                                <div class="small text-muted">@row.ProjectType</div>
+                            </td>
+                            <td class="small">
+                                <div>@row.TeamName</div>
+                                <div class="text-muted">Supervisor: @(row.SupervisorName ?? "Not assigned")</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">@row.ProjectStatus</span>
+                            </td>
+                            <td>
+                                <span class="badge @progress.SummaryBadgeClass">@progress.Summary</span>
+                            </td>
+                            <td style="min-width: 150px;">
+                                <div class="small fw-semibold">@progress.CompletionPercent%</div>
+                                <div class="progress mt-1" role="progressbar" aria-label="Completion for @row.ProjectTitle"
+                                     aria-valuenow="@progress.CompletionPercent" aria-valuemin="0" aria-valuemax="100" style="height: 6px;">
+                                    <div class="progress-bar" style="width: @progress.CompletionPercent%;"></div>
+                                </div>
+                                <div class="small text-muted mt-1">@progress.CompletedCount of @progress.TotalCount completed</div>
+                            </td>
+                            <td class="small">
+                                <span class="text-danger fw-semibold">@progress.OverdueCount overdue</span>
+                                <span class="text-muted mx-1">&bull;</span>
+                                <span class="text-warning-emphasis fw-semibold">@progress.BlockedCount blocked</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-action="Details" asp-route-id="@row.ProjectId"
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    View progress
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    }
+}

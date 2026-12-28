@@ -1,0 +1,143 @@
+@model AssignmentsIndexViewModel
+@{
+    ViewData["Title"] = "Supervisor Assignments";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold text-primary mb-1">
+            <i class="bi bi-person-check me-2"></i>Supervisor Assignments
+        </h2>
+        <p class="text-muted mb-0">Review approved teams, their supervisor choices, and assign a supervisor within capacity.</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white py-3 px-4 border-bottom">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-people-fill me-2"></i>Approved Teams</h6>
+            <ul class="nav nav-pills gap-2 flex-wrap">
+                <li class="nav-item">
+                    <a asp-action="Index" asp-route-filter="all"
+                       class="nav-link rounded-pill px-3 @(Model.Filter == "all" ? "active" : "text-secondary")">
+                        All
+                        <span class="badge @(Model.Filter == "all" ? "bg-light text-primary" : "bg-secondary-subtle text-secondary-emphasis") ms-1">@Model.AllCount</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a asp-action="Index" asp-route-filter="needs"
+                       class="nav-link rounded-pill px-3 @(Model.Filter == "needs" ? "active" : "text-secondary")">
+                        Needs supervisor
+                        <span class="badge @(Model.Filter == "needs" ? "bg-light text-primary" : "bg-secondary-subtle text-secondary-emphasis") ms-1">@Model.NeedsSupervisorCount</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a asp-action="Index" asp-route-filter="assigned"
+                       class="nav-link rounded-pill px-3 @(Model.Filter == "assigned" ? "active" : "text-secondary")">
+                        Assigned
+                        <span class="badge @(Model.Filter == "assigned" ? "bg-light text-primary" : "bg-secondary-subtle text-secondary-emphasis") ms-1">@Model.AssignedCount</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    @if (!Model.Teams.Any())
+    {
+        <div class="card-body text-center py-5">
+            <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3">
+                <i class="bi bi-people fs-4"></i>
+            </div>
+            @if (Model.AllCount == 0)
+            {
+                <h5 class="fw-bold mb-2">No approved teams yet</h5>
+                <p class="text-muted mb-3">Approve a team first, then it will appear here for supervisor assignment.</p>
+                <a asp-controller="Teams" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">Go to Teams</a>
+            }
+            else
+            {
+                <h5 class="fw-bold mb-2">No teams match this filter</h5>
+                <p class="text-muted mb-3">Try another filter to see the other approved teams.</p>
+                <a asp-action="Index" asp-route-filter="all" class="btn btn-outline-primary rounded-pill px-4">Show all teams</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Team</th>
+                        <th>Leader</th>
+                        <th>Project</th>
+                        <th class="text-center">Choices</th>
+                        <th>Supervisor</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var team in Model.Teams)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-semibold text-dark">@team.TeamName</div>
+                                <div class="small text-muted">@team.Department</div>
+                                <span class="badge @(team.ProjectType == "Thesis" ? "bg-info-subtle text-info-emphasis" : "bg-primary-subtle text-primary-emphasis") mt-1">@team.ProjectType</span>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold">@team.LeaderName</div>
+                                <div class="small text-muted">@team.AcceptedMembersLabel</div>
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(team.ProjectTitle))
+                                {
+                                    <div class="small fw-semibold">@team.ProjectTitle</div>
+                                    @if (!string.IsNullOrWhiteSpace(team.ProjectStatus))
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary-emphasis mt-1">@team.ProjectStatus</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="small text-muted">No project yet</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (team.PreferenceCount == 0)
+                                {
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">No choices yet</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info-subtle text-info-emphasis">@team.PreferenceCountLabel</span>
+                                }
+                            </td>
+                            <td>
+                                @if (team.NeedsSupervisor)
+                                {
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">
+                                        <i class="bi bi-exclamation-circle me-1"></i>Needs supervisor
+                                    </span>
+                                }
+                                else
+                                {
+                                    <div class="small fw-semibold">@team.SupervisorName</div>
+                                    <span class="badge bg-success-subtle text-success-emphasis mt-1">
+                                        <i class="bi bi-check-circle me-1"></i>Assigned
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-action="Assign" asp-route-id="@team.TeamId"
+                                   class="btn btn-sm @(team.NeedsSupervisor ? "btn-primary" : "btn-outline-primary") rounded-pill px-3">
+                                    @(team.NeedsSupervisor ? "Assign supervisor" : "Change supervisor")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

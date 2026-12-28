@@ -1,0 +1,220 @@
+@model MilestonePlanViewModel
+@{
+    ViewData["Title"] = $"{Model.ProjectTitle} — Milestones";
+}
+
+<div class="mb-4">
+    @if (Model.IsCoordinatorOrAdmin || Model.IsSupervisor)
+    {
+        <a asp-action="Index" class="small text-decoration-none text-muted">
+            <i class="bi bi-arrow-left me-1"></i>Back to milestones
+        </a>
+    }
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mt-1">
+        <div>
+            <h2 class="fw-bold text-primary mb-1">
+                <i class="bi bi-flag me-2"></i>@Model.ProjectTitle
+            </h2>
+            <p class="text-muted mb-1">
+                Team: <strong>@Model.TeamName</strong> &bull; @Model.Department &bull; @Model.ProjectType
+            </p>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">Project status: @Model.ProjectStatus</span>
+                @if (!string.IsNullOrWhiteSpace(Model.SupervisorName))
+                {
+                    <span class="badge bg-primary-subtle text-primary-emphasis">Supervisor: @Model.SupervisorName</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning-subtle text-warning-emphasis">No supervisor assigned</span>
+                }
+            </div>
+        </div>
+        @if (Model.CanEditPlan)
+        {
+            <a asp-action="Create" asp-route-projectId="@Model.ProjectId" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-plus-lg me-1"></i> Add milestone
+            </a>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.PlanMessage))
+{
+    <div class="alert alert-warning rounded-4 shadow-sm mb-4" role="status">
+        <i class="bi bi-lock me-1"></i> @Model.PlanMessage
+    </div>
+}
+
+@if (Model.CanEditPlan)
+{
+    <div class="alert alert-light border rounded-3 small mb-4">
+        <i class="bi bi-info-circle text-primary me-1"></i>
+        Milestones are shown by due date. Edit a milestone only while it is pending or in progress, and delete it only while it is pending.
+    </div>
+}
+else if (Model.IsCoordinatorOrAdmin)
+{
+    <div class="alert alert-light border rounded-3 small mb-4">
+        <i class="bi bi-eye text-primary me-1"></i>
+        You can view this plan. Only the team leader or the project's supervisor can change it.
+    </div>
+}
+else if (Model.IsAcceptedMember)
+{
+    <div class="alert alert-light border rounded-3 small mb-4">
+        <i class="bi bi-info-circle text-primary me-1"></i>
+        You can start and submit milestones. Only the team leader or the project's supervisor can add, edit or delete milestones.
+    </div>
+}
+
+@if (!Model.Milestones.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body text-center py-5">
+            <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3">
+                <i class="bi bi-list-check fs-4"></i>
+            </div>
+            <h5 class="fw-bold mb-2">No milestones yet</h5>
+            @if (Model.CanEditPlan)
+            {
+                <p class="text-muted mb-0">Use the Add milestone button to create the first item in this plan.</p>
+            }
+            else if (!string.IsNullOrWhiteSpace(Model.PlanMessage))
+            {
+                <p class="text-muted mb-0">@Model.PlanMessage</p>
+            }
+            else
+            {
+                <p class="text-muted mb-0">The team leader or the project's supervisor can add milestones to this plan.</p>
+            }
+        </div>
+    </div>
+}
+else
+{
+    @foreach (var item in Model.Milestones)
+    {
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h5 class="fw-bold mb-0">@item.Title</h5>
+                            <span class="badge @item.StatusBadgeClass">@item.StatusLabel</span>
+                        </div>
+                        <div class="small text-muted">
+                            <i class="bi bi-calendar3 me-1"></i>Due @item.DueDateLabel
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (item.CanStart)
+                        {
+                            <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                <input type="hidden" name="MilestoneId" value="@item.MilestoneId" />
+                                <input type="hidden" name="NewStatus" value="@MilestoneStatuses.InProgress" />
+                                <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">
+                                    <i class="bi bi-play-fill me-1"></i>Start
+                                </button>
+                            </form>
+                        }
+                        @if (item.CanSubmit)
+                        {
+                            <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                <input type="hidden" name="MilestoneId" value="@item.MilestoneId" />
+                                <input type="hidden" name="NewStatus" value="@MilestoneStatuses.Submitted" />
+                                <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">
+                                    <i class="bi bi-send me-1"></i>Submit
+                                </button>
+                            </form>
+                        }
+                        @if (item.CanComplete)
+                        {
+                            <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                <input type="hidden" name="MilestoneId" value="@item.MilestoneId" />
+                                <input type="hidden" name="NewStatus" value="@MilestoneStatuses.Completed" />
+                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">
+                                    <i class="bi bi-check2-circle me-1"></i>Mark completed
+                                </button>
+                            </form>
+                        }
+                        @if (item.CanSendBack)
+                        {
+                            <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                <input type="hidden" name="MilestoneId" value="@item.MilestoneId" />
+                                <input type="hidden" name="NewStatus" value="@MilestoneStatuses.InProgress" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Send back
+                                </button>
+                            </form>
+                        }
+                        @if (item.CanEdit)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.MilestoneId" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                        }
+                        @if (item.CanDelete)
+                        {
+                            <form asp-action="Delete" asp-route-id="@item.MilestoneId" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this milestone?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                    {
+                        <div class="small mb-2">@item.Description</div>
+                    }
+                    <div class="small mb-1">
+                        <span class="text-muted">Expected deliverable:</span>
+                        @(string.IsNullOrWhiteSpace(item.ExpectedDeliverable) ? "Not specified" : item.ExpectedDeliverable)
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(item.DependsOnTitle))
+                    {
+                        <div class="small mb-1">
+                            <span class="text-muted">After:</span> @item.DependsOnTitle
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(item.BlockerReason))
+                    {
+                        <div class="alert alert-warning rounded-3 small py-2 px-3 mt-2 mb-0">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            <strong>Open blocker:</strong> @item.BlockerReason
+                            @if (item.BlockerReportedAt.HasValue)
+                            {
+                                <span class="text-muted">(reported @item.BlockerReportedAt.Value.ToString("dd MMM yyyy"))</span>
+                            }
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(item.CannotStartReason))
+                    {
+                        <div class="small text-muted mt-2">
+                            <i class="bi bi-hourglass-split me-1"></i>@item.CannotStartReason
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.CannotSubmitReason))
+                    {
+                        <div class="small text-danger mt-2">
+                            <i class="bi bi-exclamation-circle me-1"></i>@item.CannotSubmitReason
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.DeleteBlockedReason))
+                    {
+                        <div class="small text-muted mt-2">
+                            <i class="bi bi-info-circle me-1"></i>@item.DeleteBlockedReason
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}

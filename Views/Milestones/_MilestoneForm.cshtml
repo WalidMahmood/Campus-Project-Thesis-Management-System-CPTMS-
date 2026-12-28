@@ -1,0 +1,84 @@
+@model MilestoneFormViewModel
+@{
+    string formAction = Model.MilestoneId.HasValue ? "Edit" : "Create";
+    string submitLabel = Model.MilestoneId.HasValue ? "Save changes" : "Add milestone";
+}
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white py-3 px-4 border-bottom">
+        <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-list-check me-2"></i>Milestone Details</h6>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="@formAction" asp-route-id="@Model.MilestoneId" method="post" novalidate>
+            <input type="hidden" asp-for="ProjectId" />
+            <input type="hidden" asp-for="MilestoneId" />
+
+            @if (ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label fw-semibold text-secondary"></label>
+                <input asp-for="Title" class="form-control" maxlength="150" placeholder="e.g. Database design" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-semibold text-secondary"></label>
+                <textarea asp-for="Description" class="form-control" rows="3" maxlength="1000"
+                          placeholder="Optional details about this milestone"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ExpectedDeliverable" class="form-label fw-semibold text-secondary"></label>
+                <input asp-for="ExpectedDeliverable" class="form-control" maxlength="300"
+                       placeholder="e.g. ER diagram and schema file" />
+                <span asp-validation-for="ExpectedDeliverable" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-lg-6">
+                    <label asp-for="DueDate" class="form-label fw-semibold text-secondary"></label>
+                    <input asp-for="DueDate" type="date" class="form-control" />
+                    <span asp-validation-for="DueDate" class="text-danger small"></span>
+                    @if (Model.MilestoneId.HasValue)
+                    {
+                        <div class="form-text">The due date can still be changed for an overdue milestone as long as the date itself changes.</div>
+                    }
+                </div>
+                <div class="col-lg-6">
+                    <label asp-for="DependsOnMilestoneId" class="form-label fw-semibold text-secondary"></label>
+                    @if (Model.CanChangeDependency)
+                    {
+                        <select asp-for="DependsOnMilestoneId" class="form-select">
+                            <option value="">No dependency</option>
+                            @foreach (var option in Model.DependencyOptions)
+                            {
+                                <option value="@option.MilestoneId">@option.Label</option>
+                            }
+                        </select>
+                        <div class="form-text">Choose a milestone only when this one cannot start until that milestone is completed.</div>
+                    }
+                    else
+                    {
+                        <select class="form-select" disabled aria-label="Depends on">
+                            <option>@(Model.CurrentDependencyTitle ?? "No dependency")</option>
+                        </select>
+                        <input type="hidden" asp-for="DependsOnMilestoneId" />
+                        <div class="form-text">The dependency can only be changed while the milestone is pending.</div>
+                    }
+                    <span asp-validation-for="DependsOnMilestoneId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 justify-content-end">
+                <a asp-action="Plan" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-check2-circle me-1"></i> @submitLabel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

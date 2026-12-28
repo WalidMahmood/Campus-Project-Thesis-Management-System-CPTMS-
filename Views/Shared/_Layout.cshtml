@@ -64,6 +64,25 @@
                                 <i class="bi bi-person-workspace me-1"></i> Faculty
                             </a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-inline-flex align-items-center text-nowrap" href="#" id="projectWorkDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-folder2-open me-1"></i> Project Work
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="projectWorkDropdown">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Assignments" asp-action="Index">Supervisor assignment</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Milestones" asp-action="Index">Milestones</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Progress" asp-action="Index">Progress</a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link d-inline-flex align-items-center text-nowrap" asp-controller="Home" asp-action="Privacy">
                                 <i class="bi bi-shield-check me-1"></i> System Info

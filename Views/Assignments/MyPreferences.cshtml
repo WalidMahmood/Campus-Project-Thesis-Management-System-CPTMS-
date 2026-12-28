@@ -1,0 +1,265 @@
+@model MyPreferencesViewModel
+@{
+    ViewData["Title"] = "Supervisor Preferences";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold text-primary mb-1">
+            <i class="bi bi-person-check me-2"></i>Supervisor Preferences
+        </h2>
+        <p class="text-muted mb-0">Choose the supervisors your team would like to work with. The coordinator makes the final assignment.</p>
+    </div>
+</div>
+
+@if (!Model.HasAcceptedTeam)
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body text-center py-5">
+            <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3">
+                <i class="bi bi-people fs-4"></i>
+            </div>
+            <h5 class="fw-bold mb-2">You are not in an approved team yet</h5>
+            <p class="text-muted mb-3 mx-auto" style="max-width: 560px;">
+                Supervisor preferences are saved by the team leader after the coordinator approves your team.
+                Create a team or accept a team invitation first.
+            </p>
+            <a asp-controller="Teams" asp-action="Index" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-people me-1"></i> Go to Teams
+            </a>
+        </div>
+    </div>
+}
+else if (!Model.IsTeamApproved)
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body text-center py-5">
+            <div class="icon-circle bg-warning-subtle text-warning-emphasis mx-auto mb-3">
+                <i class="bi bi-hourglass-split fs-4"></i>
+            </div>
+            <h5 class="fw-bold mb-2">Your team is waiting for approval</h5>
+            <p class="text-muted mb-1">
+                Team <strong>@Model.TeamName</strong> (@Model.ProjectType &bull; @Model.Department) has not been approved by the coordinator yet.
+            </p>
+            <p class="text-muted mb-3">Once your team is approved, the team leader can choose supervisors here.</p>
+            <a asp-controller="Teams" asp-action="Details" asp-route-id="@Model.TeamId" class="btn btn-outline-primary rounded-pill px-4">View team</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h5 class="fw-bold mb-0">@Model.TeamName</h5>
+                    <span class="badge @(Model.ProjectType == "Thesis" ? "bg-info-subtle text-info-emphasis" : "bg-primary-subtle text-primary-emphasis")">@Model.ProjectType</span>
+                    @if (Model.IsLeader)
+                    {
+                        <span class="badge bg-success-subtle text-success-emphasis">You are the team leader</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis">Read-only for members</span>
+                    }
+                </div>
+                <div class="small text-muted">@Model.Department</div>
+            </div>
+            <div>
+                @if (Model.IsLocked)
+                {
+                    <div class="small text-muted">Current supervisor</div>
+                    <div class="fw-semibold">@Model.CurrentSupervisorName</div>
+                    <span class="badge bg-success-subtle text-success-emphasis mt-1">
+                        <i class="bi bi-lock me-1"></i>Choices locked
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-warning-subtle text-warning-emphasis">
+                        <i class="bi bi-clock me-1"></i>No supervisor assigned yet
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model.IsLocked)
+    {
+        <div class="alert alert-info rounded-3">
+            <i class="bi bi-info-circle me-1"></i>
+            <strong>@Model.CurrentSupervisorName</strong> is now your team's supervisor, so supervisor choices are locked.
+        </div>
+    }
+    else if (!Model.IsLeader)
+    {
+        <div class="alert alert-light border rounded-3 small">
+            <i class="bi bi-info-circle text-primary me-1"></i>
+            Only the team leader can change supervisor choices. You can view the team's current choices below.
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-header bg-white py-3 px-4 border-bottom">
+            <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-list-ol me-2"></i>Your Team's Choices</h6>
+        </div>
+        <div class="card-body p-4">
+            @if (!Model.SavedChoices.Any())
+            {
+                <div class="text-center py-4">
+                    <p class="text-muted mb-1">No supervisor choices have been saved yet.</p>
+                    @if (Model.IsLeader && !Model.IsLocked)
+                    {
+                        <p class="text-muted small mb-0">Use the form below to add up to three supervisors in order of preference.</p>
+                    }
+                    else if (!Model.IsLeader)
+                    {
+                        <p class="text-muted small mb-0">The team leader has not saved any choices yet.</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var choice in Model.SavedChoices)
+                    {
+                        <div class="col-12">
+                            <div class="border rounded-3 p-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <span class="badge bg-primary-subtle text-primary-emphasis">@choice.RankLabel</span>
+                                        <span class="fw-semibold">@choice.SupervisorName</span>
+                                        @if (choice.IsFull)
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning-emphasis">Currently full</span>
+                                        }
+                                    </div>
+                                    <span class="small text-muted">@choice.CurrentLoad of @choice.UsableMaximum slots</span>
+                                </div>
+                                <div class="small text-muted mb-1">@choice.Department</div>
+                                @if (!string.IsNullOrWhiteSpace(choice.ResearchInterests))
+                                {
+                                    <div class="small mb-1"><span class="text-muted">Interests:</span> @choice.ResearchInterests</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(choice.EligibilityConditions))
+                                {
+                                    <div class="small mb-1"><span class="text-muted">Conditions:</span> @choice.EligibilityConditions</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(choice.Reason))
+                                {
+                                    <div class="small"><span class="text-muted">Reason:</span> @choice.Reason</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.IsLeader && !Model.IsLocked)
+    {
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-pencil-square me-2"></i>Choose Supervisors</h6>
+            </div>
+            <div class="card-body p-4">
+                @if (Model.SupervisorOptions.Any())
+                {
+                    <div class="alert alert-light border rounded-3 small">
+                        <i class="bi bi-info-circle text-primary me-1"></i>
+                        Choose one to three supervisors. Saving replaces your team's previous choices.
+                        Supervisors marked "Currently full" can still be chosen because space may open up.
+                        If you fill a lower choice and leave a higher one blank, the choices are saved without gaps.
+                    </div>
+
+                    <form asp-action="SavePreferences" method="post" novalidate>
+                        @if (ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                        {
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+                        }
+
+                        <div class="border rounded-3 p-3 mb-3">
+                            <div class="row g-3">
+                                <div class="col-lg-6">
+                                    <label asp-for="Choice1Id" class="form-label fw-semibold text-secondary"></label>
+                                    <select asp-for="Choice1Id" class="form-select">
+                                        <option value="">Select a supervisor</option>
+                                        @foreach (var option in Model.SupervisorOptions)
+                                        {
+                                            <option value="@option.UserId">@option.SelectLabel</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="Choice1Id" class="text-danger small"></span>
+                                </div>
+                                <div class="col-lg-6">
+                                    <label asp-for="Reason1" class="form-label fw-semibold text-secondary"></label>
+                                    <input asp-for="Reason1" class="form-control" maxlength="300" placeholder="Optional reason for this choice" />
+                                    <span asp-validation-for="Reason1" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border rounded-3 p-3 mb-3">
+                            <div class="row g-3">
+                                <div class="col-lg-6">
+                                    <label asp-for="Choice2Id" class="form-label fw-semibold text-secondary"></label>
+                                    <select asp-for="Choice2Id" class="form-select">
+                                        <option value="">No second choice</option>
+                                        @foreach (var option in Model.SupervisorOptions)
+                                        {
+                                            <option value="@option.UserId">@option.SelectLabel</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="Choice2Id" class="text-danger small"></span>
+                                </div>
+                                <div class="col-lg-6">
+                                    <label asp-for="Reason2" class="form-label fw-semibold text-secondary"></label>
+                                    <input asp-for="Reason2" class="form-control" maxlength="300" placeholder="Optional reason for this choice" />
+                                    <span asp-validation-for="Reason2" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border rounded-3 p-3 mb-4">
+                            <div class="row g-3">
+                                <div class="col-lg-6">
+                                    <label asp-for="Choice3Id" class="form-label fw-semibold text-secondary"></label>
+                                    <select asp-for="Choice3Id" class="form-select">
+                                        <option value="">No third choice</option>
+                                        @foreach (var option in Model.SupervisorOptions)
+                                        {
+                                            <option value="@option.UserId">@option.SelectLabel</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="Choice3Id" class="text-danger small"></span>
+                                </div>
+                                <div class="col-lg-6">
+                                    <label asp-for="Reason3" class="form-label fw-semibold text-secondary"></label>
+                                    <input asp-for="Reason3" class="form-control" maxlength="300" placeholder="Optional reason for this choice" />
+                                    <span asp-validation-for="Reason3" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                                <i class="bi bi-check2-circle me-1"></i> Save choices
+                            </button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-0">No supervisors with a faculty profile in @Model.Department are available yet.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
