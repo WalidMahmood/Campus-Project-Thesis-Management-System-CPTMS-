@@ -77,6 +77,9 @@ namespace CPTMS.Services
             {
                 proposal.DecisionStatus = ProposalStatuses.Approved;
                 project.Status = ProjectStatuses.Approved;
+
+                // The project now starts its three BRACU stages.
+                _context.Milestones.AddRange(ProjectStages.Create(project, DateTime.UtcNow.Date));
             }
 
             proposal.UpdatedAt = DateTime.UtcNow;

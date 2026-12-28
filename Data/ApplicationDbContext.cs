@@ -487,6 +487,10 @@ namespace CPTMS.Data
                         SupervisorId = supervisor.Id
                     };
                     seedContext.Projects.Add(project);
+                    if (status == ProjectStatuses.Approved)
+                    {
+                        seedContext.Milestones.AddRange(ProjectStages.Create(project, DateTime.UtcNow.Date));
+                    }
                     seedContext.SupervisorAssignments.Add(new SupervisorAssignment
                     {
                         Project = project,

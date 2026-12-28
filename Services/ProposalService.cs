@@ -34,6 +34,8 @@ namespace CPTMS.Services
                 .Include(p => p.Project)
                     .ThenInclude(pr => pr!.Supervisor)
                 .Include(p => p.Project)
+                    .ThenInclude(pr => pr!.Milestones)
+                .Include(p => p.Project)
                     .ThenInclude(pr => pr!.Team)
                         .ThenInclude(t => t!.Members)
                             .ThenInclude(m => m.Student)
