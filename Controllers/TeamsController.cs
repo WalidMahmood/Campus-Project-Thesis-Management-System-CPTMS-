@@ -38,7 +38,8 @@ namespace CPTMS.Controllers
                 .AsNoTracking()
                 .Include(t => t.Members)
                     .ThenInclude(m => m.Student)
-                .AsQueryable();
+                // A team that everyone has left is not shown.
+                .Where(t => t.Members.Any(m => m.Status == "Accepted"));
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -58,10 +59,17 @@ namespace CPTMS.Controllers
                 .OrderByDescending(t => t.CreatedAt)
                 .ToListAsync();
 
+            // Many teams share the same rule, so each rule is loaded only once.
+            var rules = new Dictionary<string, EligibilityRule?>();
             var summaries = new List<TeamSummaryViewModel>();
             foreach (var team in teams)
             {
-                var rule = await _eligibilityService.GetActiveRuleAsync(team.ProjectType, team.Department);
+                string ruleKey = $"{team.ProjectType}|{team.Department}";
+                if (!rules.ContainsKey(ruleKey))
+                {
+                    rules[ruleKey] = await _eligibilityService.GetActiveRuleAsync(team.ProjectType, team.Department);
+                }
+                var rule = rules[ruleKey];
                 var accepted = team.Members.Where(m => m.Status == "Accepted").ToList();
                 var leader = accepted.FirstOrDefault(m => m.MembershipRole == "Leader")?.Student?.FullName ?? "Unassigned";
 
