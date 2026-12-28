@@ -24,7 +24,7 @@ namespace CPTMS.Services
                 return "Project not found.";
             }
 
-            // Rule 1: the plan can change only while the project is Approved or InProgress.
+            // The plan can change only while the project is Approved or InProgress.
             var planError = CheckPlanEditable(project.Status);
             if (planError != null)
             {
@@ -44,7 +44,7 @@ namespace CPTMS.Services
 
             var dueDate = model.DueDate!.Value.Date;
 
-            // Rule 3: a new due date cannot be in the past.
+            // A new due date cannot be in the past.
             if (dueDate < DateTime.Today)
             {
                 return "The due date cannot be in the past.";
@@ -55,7 +55,7 @@ namespace CPTMS.Services
                 .Where(m => m.ProjectId == projectId)
                 .ToListAsync();
 
-            // Rules 4, 5 and 6: the dependency must be in this project and must not create a loop or date problem.
+            // The dependency must be in this project and must not create a loop or date problem.
             var dependencyError = ValidateDependency(milestones, 0, model.DependsOnMilestoneId, dueDate, false);
             if (dependencyError != null)
             {
@@ -92,20 +92,20 @@ namespace CPTMS.Services
                 return "Project not found.";
             }
 
-            // Rule 1: the plan can change only while the project is Approved or InProgress.
+            // The plan can change only while the project is Approved or InProgress.
             var planError = CheckPlanEditable(project.Status);
             if (planError != null)
             {
                 return planError;
             }
 
-            // Rule 7: only Pending and InProgress milestones can be edited.
+            // Only Pending and InProgress milestones can be edited.
             if (milestone.Status != MilestoneStatuses.Pending && milestone.Status != MilestoneStatuses.InProgress)
             {
                 return "Only pending or in-progress milestones can be edited.";
             }
 
-            // Rule 7: the dependency can change only while the milestone is Pending.
+            // The dependency can change only while the milestone is Pending.
             if (milestone.Status != MilestoneStatuses.Pending &&
                 model.DependsOnMilestoneId != milestone.DependsOnMilestoneId)
             {
@@ -120,7 +120,7 @@ namespace CPTMS.Services
 
             var dueDate = model.DueDate!.Value.Date;
 
-            // Rule 3: when editing, check the past date only when the date actually changed.
+            // When editing, check the past date only when the date actually changed.
             if (dueDate != milestone.DueDate.Date && dueDate < DateTime.Today)
             {
                 return "The due date cannot be in the past.";
@@ -130,7 +130,7 @@ namespace CPTMS.Services
                 .Where(m => m.ProjectId == milestone.ProjectId)
                 .ToListAsync();
 
-            // Rules 4, 5 and 6, including the milestones that depend on this one.
+            // Check the dependency, including the milestones that depend on this one.
             var dependencyError = ValidateDependency(milestones, milestone.MilestoneId, model.DependsOnMilestoneId, dueDate, true);
             if (dependencyError != null)
             {
@@ -176,7 +176,7 @@ namespace CPTMS.Services
                 return "Project not found.";
             }
 
-            // Rule 1: the plan can change only while the project is Approved or InProgress.
+            // The plan can change only while the project is Approved or InProgress.
             var planError = CheckPlanEditable(project.Status);
             if (planError != null)
             {
@@ -206,7 +206,7 @@ namespace CPTMS.Services
                 return $"This milestone cannot be deleted because {names} depend on it.";
             }
 
-            // Rule 8: only a Pending milestone can be deleted.
+            // Only a Pending milestone can be deleted.
             if (milestone.Status != MilestoneStatuses.Pending)
             {
                 return "Only pending milestones can be deleted.";
@@ -230,7 +230,7 @@ namespace CPTMS.Services
 
             var project = milestone.Project;
 
-            // Rule 1: status changes only in Approved or InProgress projects.
+            // Status changes only in Approved or InProgress projects.
             var planError = CheckPlanEditable(project.Status);
             if (planError != null)
             {
@@ -378,20 +378,20 @@ namespace CPTMS.Services
         {
             if (dependsOnMilestoneId.HasValue)
             {
-                // Rule 4: a milestone cannot depend on itself.
+                // A milestone cannot depend on itself.
                 if (milestoneId > 0 && dependsOnMilestoneId.Value == milestoneId)
                 {
                     return "A milestone cannot depend on itself.";
                 }
 
-                // Rule 4: the dependency must belong to the same project.
+                // The dependency must belong to the same project.
                 var dependency = milestones.FirstOrDefault(m => m.MilestoneId == dependsOnMilestoneId.Value);
                 if (dependency == null)
                 {
                     return "The dependency must be a milestone in the same project.";
                 }
 
-                // Rule 5: walk back through the chain. Reaching this milestone again means a loop.
+                // Walk back through the chain. Reaching this milestone again means a loop.
                 var current = dependency;
                 while (current != null)
                 {
@@ -404,7 +404,7 @@ namespace CPTMS.Services
                         : null;
                 }
 
-                // Rule 6: a milestone cannot be due before the milestone it depends on.
+                // A milestone cannot be due before the milestone it depends on.
                 if (dueDate.Date < dependency.DueDate.Date)
                 {
                     return $"This milestone cannot be due before \"{dependency.Title}\" because it depends on it.";
@@ -413,7 +413,7 @@ namespace CPTMS.Services
 
             if (checkDependents)
             {
-                // Rule 6 on edit: a dependent milestone cannot become due before this one.
+                // A dependent milestone cannot become due before this one.
                 foreach (var dependent in milestones.Where(m => m.DependsOnMilestoneId == milestoneId && m.MilestoneId != milestoneId))
                 {
                     if (dependent.DueDate.Date < dueDate.Date)

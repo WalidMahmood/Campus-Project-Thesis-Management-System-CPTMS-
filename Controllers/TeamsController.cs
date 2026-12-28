@@ -189,7 +189,7 @@ namespace CPTMS.Controllers
                 return View(model);
             }
 
-            // 1. Ensure student is not already in an accepted team
+            // A student can be in only one team
             bool alreadyInTeam = await _context.TeamMemberships
                 .AnyAsync(m => m.StudentId == currentUser.Id && m.Status == "Accepted");
 
@@ -199,7 +199,7 @@ namespace CPTMS.Controllers
                 return View(model);
             }
 
-            // 2. Enforce F5 Eligibility validation before allowing team creation
+            // The student must pass the eligibility rule
             var eligibility = await _eligibilityService.EvaluateStudentAsync(currentUser.Id, model.ProjectType);
             if (!eligibility.IsEligible)
             {
@@ -210,7 +210,7 @@ namespace CPTMS.Controllers
                 return View(model);
             }
 
-            // 3. Enforce unique team name (case-insensitive)
+            // Team names must be unique, ignoring case
             var normalizedName = model.Name.Trim().ToLower();
             bool duplicateName = await _context.ProjectTeams
                 .AnyAsync(t => t.Name.ToLower() == normalizedName);
@@ -249,7 +249,7 @@ namespace CPTMS.Controllers
 
             _context.TeamMemberships.Add(leaderMembership);
 
-            // Auto-close any prior pending invitations/requests for this student
+            // Close the student's other pending invitations and requests
             await RejectOtherPendingMembershipsAsync(currentUser.Id, team.TeamId);
             await _context.SaveChangesAsync();
 
@@ -398,7 +398,7 @@ namespace CPTMS.Controllers
                 return RedirectToAction(nameof(Details), new { id = teamId });
             }
 
-            // Enforce F5 eligibility & team-size cap before inviting
+            // Check eligibility and team size before inviting
             var check = await _eligibilityService.CanAddMemberToTeamAsync(teamId, candidate.Id);
             if (!check.IsEligible)
             {
@@ -452,7 +452,7 @@ namespace CPTMS.Controllers
                 return RedirectToAction(nameof(Details), new { id = teamId });
             }
 
-            // Enforce F5 eligibility & capacity check
+            // Check eligibility and team size again
             var check = await _eligibilityService.CanAddMemberToTeamAsync(teamId, currentUserId);
             if (!check.IsEligible)
             {
@@ -684,14 +684,14 @@ namespace CPTMS.Controllers
             membership.Status = "Removed";
             membership.RespondedAt = DateTime.UtcNow;
 
-            // If Coordinator removes a leader while others remain, auto-promote the earliest member
+            // When the coordinator removes a leader, the earliest member becomes the leader
             if (membership.MembershipRole == "Leader" && otherAcceptedMembers.Any())
             {
                 var nextLeader = otherAcceptedMembers.OrderBy(m => m.JoinedAt).First();
                 nextLeader.MembershipRole = "Leader";
             }
 
-            // Re-open approval status if membership changed
+            // A changed team needs approval again
             membership.Team.IsApproved = false;
 
             await _context.SaveChangesAsync();

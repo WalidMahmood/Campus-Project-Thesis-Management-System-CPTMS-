@@ -113,14 +113,14 @@ namespace CPTMS.Controllers
                 ModelState.AddModelError(nameof(model.ResearchInterests), "Research interests are required.");
             }
 
-            // Business rule 1: a faculty member cannot declare a load above the department-approved ceiling.
+            // A faculty member cannot declare a load above the department-approved ceiling.
             if (model.MaxSupervisionLoad > profile.ApprovedCapacityLimit)
             {
                 ModelState.AddModelError(nameof(model.MaxSupervisionLoad),
                     $"Declared load ({model.MaxSupervisionLoad}) cannot exceed your department-approved limit of {profile.ApprovedCapacityLimit}.");
             }
 
-            // Business rule 2: the declared load can never drop below work already in progress.
+            // The declared load can never drop below work already in progress.
             if (model.MaxSupervisionLoad < profile.CurrentSupervisionLoad)
             {
                 ModelState.AddModelError(nameof(model.MaxSupervisionLoad),

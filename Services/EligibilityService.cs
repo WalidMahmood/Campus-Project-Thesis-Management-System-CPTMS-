@@ -109,12 +109,12 @@ namespace CPTMS.Services
                 MaxTeamSize = rule.MaxTeamSize
             };
 
-            // 1. Team-size range check
+            // Team-size range check
             bool sizePassed = acceptedMembers.Count >= rule.MinTeamSize && acceptedMembers.Count <= rule.MaxTeamSize;
             result.Criteria.Add(new EligibilityCriterionResult
             {
                 Criterion = "Team Size Range",
-                RequiredValue = $"{rule.MinTeamSize} – {rule.MaxTeamSize} members",
+                RequiredValue = $"{rule.MinTeamSize} - {rule.MaxTeamSize} members",
                 ActualValue = $"{acceptedMembers.Count} accepted member(s)",
                 Passed = sizePassed,
                 Note = sizePassed
@@ -124,7 +124,7 @@ namespace CPTMS.Services
                         : $"Team has {acceptedMembers.Count} members, exceeding the maximum allowed size of {rule.MaxTeamSize}."
             });
 
-            // 2. Same-department check (if required by rule)
+            // Same-department check (if required by rule)
             if (rule.RequireSameDepartment)
             {
                 var mismatched = acceptedMembers
@@ -146,14 +146,14 @@ namespace CPTMS.Services
                 });
             }
 
-            // 3. Individual member academic criteria
+            // Individual member academic criteria
             foreach (var member in acceptedMembers)
             {
                 AddStudentAcademicCriteria(
                     result,
                     member.Student!,
                     rule,
-                    prefix: $"{member.Student!.FullName} — ");
+                    prefix: $"{member.Student!.FullName}: ");
             }
 
             result.IsEligible = result.Criteria.All(c => c.Passed);
@@ -202,7 +202,7 @@ namespace CPTMS.Services
                 MaxTeamSize = rule.MaxTeamSize
             };
 
-            // 1. Team lock check
+            // Team lock check
             result.Criteria.Add(new EligibilityCriterionResult
             {
                 Criterion = "Team Membership Open",
@@ -212,7 +212,7 @@ namespace CPTMS.Services
                 Note = team.IsLocked ? "This team is locked and cannot accept new members." : null
             });
 
-            // 2. Max team-size capacity check
+            // Max team-size capacity check
             bool hasCapacity = acceptedCount + 1 <= rule.MaxTeamSize;
             result.Criteria.Add(new EligibilityCriterionResult
             {
@@ -225,7 +225,7 @@ namespace CPTMS.Services
                     : $"Team '{team.Name}' has already reached the maximum team size limit of {rule.MaxTeamSize}."
             });
 
-            // 3. Single-team rule check (student cannot be an Accepted member of another team)
+            // Single-team rule check (student cannot be an Accepted member of another team)
             var existingAcceptedTeam = await _context.TeamMemberships
                 .AsNoTracking()
                 .Include(m => m.Team)
@@ -245,7 +245,7 @@ namespace CPTMS.Services
                     : $"{candidate.FullName} is already an accepted member of team '{existingAcceptedTeam!.Team?.Name}'."
             });
 
-            // 4. Same-department check
+            // Same-department check
             if (rule.RequireSameDepartment)
             {
                 bool sameDept = candidate.Department.Equals(team.Department, StringComparison.OrdinalIgnoreCase);
@@ -261,7 +261,7 @@ namespace CPTMS.Services
                 });
             }
 
-            // 5. Individual academic eligibility checks
+            // Individual academic eligibility checks
             AddStudentAcademicCriteria(result, candidate, rule, prefix: string.Empty);
 
             result.IsEligible = result.Criteria.All(c => c.Passed);

@@ -16,7 +16,7 @@ namespace CPTMS.Services
             _notificationService = notificationService;
         }
 
-        // Rule: check the groups in order and stop at the first match.
+        // Check the groups in order and stop at the first match.
         public ProgressSnapshotViewModel Calculate(IEnumerable<Milestone> milestones, DateTime today)
         {
             var todayDate = today.Date;
@@ -85,7 +85,7 @@ namespace CPTMS.Services
 
             var project = milestone.Project;
 
-            // Rule 1: blockers are only for Pending or InProgress milestones in an active project.
+            // Blockers are only for Pending or InProgress milestones in an active project.
             if (project.Status != ProjectStatuses.Approved && project.Status != ProjectStatuses.InProgress)
             {
                 return "Blockers can only be reported while the project is approved or in progress.";
@@ -95,7 +95,7 @@ namespace CPTMS.Services
                 return "Blockers can only be reported for pending or in-progress milestones.";
             }
 
-            // Rule 2: the reason is required and must be 10 to 500 characters.
+            // The reason is required and must be 10 to 500 characters.
             string cleanedReason = reason?.Trim() ?? string.Empty;
             if (cleanedReason.Length == 0)
             {
@@ -106,18 +106,18 @@ namespace CPTMS.Services
                 return "Blocker reason must be between 10 and 500 characters.";
             }
 
-            // Rule 2: only one open blocker per milestone.
+            // Only one open blocker per milestone.
             if (!string.IsNullOrWhiteSpace(milestone.BlockerReason))
             {
                 return "This milestone already has an open blocker.";
             }
 
-            // Rule 3: reporting sets the reason and the report time.
+            // Reporting sets the reason and the report time.
             milestone.BlockerReason = cleanedReason;
             milestone.BlockerReportedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
-            // Rule 5: tell the project's supervisor after the blocker is saved.
+            // Tell the project's supervisor after the blocker is saved.
             if (!string.IsNullOrWhiteSpace(project.SupervisorId))
             {
                 string message = Truncate($"{milestone.Title}: {cleanedReason}", 500);
@@ -145,7 +145,7 @@ namespace CPTMS.Services
 
             var project = milestone.Project;
 
-            // Rule 1: blockers are only changed while the project and milestone are active.
+            // Blockers are only changed while the project and milestone are active.
             if (project.Status != ProjectStatuses.Approved && project.Status != ProjectStatuses.InProgress)
             {
                 return "Blockers can only be resolved while the project is approved or in progress.";
@@ -159,12 +159,12 @@ namespace CPTMS.Services
                 return "This milestone has no open blocker.";
             }
 
-            // Rule 3: resolving clears both blocker fields.
+            // Resolving clears both blocker fields.
             milestone.BlockerReason = null;
             milestone.BlockerReportedAt = null;
             await _context.SaveChangesAsync();
 
-            // Rule 5: tell the accepted team members after the change is saved.
+            // Tell the accepted team members after the change is saved.
             var memberIds = await _context.TeamMemberships
                 .AsNoTracking()
                 .Where(m => m.TeamId == project.TeamId && m.Status == "Accepted")

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Add Database Context (Configured via appsettings.json "DatabaseProvider": "Sqlite" or "SqlServer")
+// Database. The provider is set in appsettings.json: "Sqlite" or "SqlServer".
 var databaseProvider = builder.Configuration.GetValue<string>("DatabaseProvider") ?? "Sqlite";
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -25,7 +25,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     }
 });
 
-// 2. Add ASP.NET Core Identity & Cookie Authentication
+// Login and roles
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = false;
@@ -52,15 +52,15 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-// 3. Register Domain Services & MVC Controllers with Views
+// Services and MVC
 builder.Services.AddScoped<IEligibilityService, EligibilityService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 
-// Proposal services (F7-F10)
+// Proposals
 builder.Services.AddScoped<IProposalService, ProposalService>();
 builder.Services.AddScoped<IProposalReviewService, ProposalReviewService>();
 
-// Supervision, milestone and notification services (F4, F12, F14, F16)
+// Supervisors, milestones and notifications
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 builder.Services.AddScoped<IMilestoneService, MilestoneService>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
@@ -74,7 +74,7 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// 4. Configure the HTTP request pipeline
+// Request pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -105,12 +105,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<OneSaveAtATimeMiddleware>();
 
-// 5. Default MVC Route: /Home/Index
+// Default route
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// 6. Ensure Database Schema & Seed Initial Roles/Users on Startup
+// Create the database and demo data on startup
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
